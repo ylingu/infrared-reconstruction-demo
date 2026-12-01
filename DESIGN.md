@@ -1,6 +1,6 @@
 ---
-name: Infrared Dynamic 3D Scene Reconstruction
-description: CVPR/ICCV/SIGGRAPH academic editorial research page pairing cool paper reading surfaces with dark optical viewports and Beihang Blue visual identity.
+name: DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes
+description: CVPR/ICCV/ICML/SIGGRAPH academic editorial research page for DTGT pairing cool paper reading surfaces with dark optical viewports and Beihang Blue visual identity.
 colors:
   beihang-blue: "#005BAC"
   beihang-hover: "#003DA6"
@@ -28,6 +28,9 @@ colors:
   error-bg: "#FDF2F0"
   error-border: "#E5B9B2"
   ours-border: "#9EC3E8"
+  rank-best-bg: "#DCEBFB"
+  rank-second-bg: "#FDF3E3"
+  rank-second-ink: "#7A4614"
 typography:
   display:
     fontFamily: '"Source Serif 4", Georgia, "Times New Roman", serif'
@@ -220,7 +223,7 @@ Every interactive component shares consistent focus rings (`2px solid #005BAC` o
 - **Divider & Handle:** `2px` crisp `#005BAC` vertical curtain line topped/centered with an accessible circular `38px` drag handle (`role="slider"`, `aria-valuemin="0"`, `aria-valuemax="100"`, pointer + touch + keyboard `ArrowLeft`/`ArrowRight`) with left/right arrow SVG glyph and subtle `#009BDE` focus ring.
 
 ### Booktabs Quantitative Table
-- **Rules:** `2px solid #17263B` top rule, `1px solid #17263B` mid-rule beneath column headers, `2px solid #17263B` bottom rule; `#EEF4FA` subtle header tint; `#EAF3FC` tinted row reserved exclusively for `Ours (Pending)` with `—` metric placeholders and `>= 12px` explanatory footnote below.
+- **Rules:** `2px solid #17263B` top rule, `1px solid #17263B` mid-rule beneath column headers, `2px solid #17263B` bottom rule; `#EEF4FA` subtle header tint; `#EAF3FC` tinted row reserved exclusively for `DTGT (Ours)`, with `#DCEBFB`/`#003DA6` highlighting best metrics and `#FDF3E3`/`#7A4614` highlighting second-best metrics, controlled by a 5-tab segmented switcher (`Dynamic_LTR`, `DUT-VTUAV`, `FLIR_ADAS`, `Dynamic Seg.`, `Ablation`).
 
 ### Connected Motion-Mask Timeline Strip
 - **Structure:** Unified horizontal container framing three `518:350` mask videos (`Seg 01 · 00–06` → `Seg 02 · 07–13` → `Seg 03 · 14–19`) beneath a connected Beihang Blue/hairline top timeline rail with segment nodes and thermal-orange `#FF9E57` active-motion legend, driven by one shared 3-video transport bar.

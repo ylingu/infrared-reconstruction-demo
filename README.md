@@ -1,6 +1,6 @@
-# Infrared Dynamic 3D Scene Reconstruction — Project Page
+# DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes — Project Page
 
-Static academic project page for monocular infrared dynamic 3D/4D scene reconstruction, built with plain HTML, CSS, and vanilla JavaScript so it works over static HTTP hosting (e.g., GitHub Pages with `.nojekyll`) and direct offline `file://` inspection without external CDNs or runtime `fetch()` calls.
+Static academic project page for **DTGT** (`ICML 2027` draft), built with plain HTML, CSS, and vanilla JavaScript so it works over static HTTP hosting (e.g., GitHub Pages with `.nojekyll`) and direct offline `file://` inspection without external CDNs or runtime `fetch()` calls.
 
 ## Local Preview
 
@@ -26,15 +26,13 @@ Then open [http://127.0.0.1:8123/](http://127.0.0.1:8123/). Direct `file://` ope
 
 ## Placeholder Replacement Guide
 
-Search for `<!-- REPLACE:` comments in `index.html` when finalizing paper details:
+Content from the Overleaf `DTGT(ICML2027)` draft (title, Frozen VGGT + IGDA/TPMP/CGGR method breakdown, `ThermoInst` stats, and Tables 3–7 quantitative benchmarks across `Dynamic_LTR`, `DUT-VTUAV`, `FLIR_ADAS`, dynamic segmentation, and ablations) is now populated. Search for `<!-- REPLACE:` comments in `index.html` for the remaining anonymous/pending items:
 
-1. **Title, Authors & Affiliations**: Replace `#project-title`, `.paper-authors`, `.paper-affiliations`, and venue pill in `<header class="paper-header">`.
+1. **Authors & Affiliations**: Replace `Anonymous Authors` and double-blind affiliation placeholders in `<header class="paper-header">` and `#bibtex-entry` once de-anonymized.
 2. **Paper & Code Links**: Replace the `Coming Soon` `.btn-soon` spans in `.paper-actions` with real `<a class="btn btn-secondary" href="...">` links once available.
-3. **TL;DR & Abstract**: Replace the draft `.tldr-box` sentence and `.abstract-body` paragraph with final camera-ready copy.
-4. **Method Overview Figure**: Replace the placeholder inline `<svg>` in `#method` with the final pipeline diagram.
-5. **`Ours` 2D Qualitative Card**: Uncomment and populate the `.compare-card.is-ours` block inside `#comparison-side` (plus the commented `<option value="ours">` inside `#wipe-left-select` / `#wipe-right-select`) when `Ours` renders are ready. Ready `.is-ours` CSS rules are already provided in `styles.css`.
-6. **Quantitative Table Metrics**: Populate `PSNR`, `SSIM`, `LPIPS`, and `tLPIPS` values (and `Ours` row) in `#results`; cells currently display `—` intentionally with no fabricated numbers.
-7. **BibTeX Entry**: Replace `#bibtex-entry` in `#bibtex`.
+3. **Final Abstract**: Replace the draft `.abstract-body` paragraph (currently synthesized strictly from Sections 2–4) with the final verbatim `\begin{abstract}` once written in `example_paper.tex`.
+4. **Method Overview Figure (`fig:overview`)**: Replace the schematic inline `<svg>` in `#method` with the final exported `Fig. 1` pipeline diagram.
+5. **`DTGT (Ours)` 2D Qualitative Card**: Uncomment and populate the `.compare-card.is-ours` block inside `#comparison-side` (plus `<option value="ours">` inside `#wipe-left-select` / `#wipe-right-select`) once `DTGT` `scene17` 2D renders are exported. Ready `.is-ours` CSS rules are already provided in `styles.css`.
 
 ## Design System & Color Reference
 
@@ -45,7 +43,7 @@ Design truth and token rules are documented in [PRODUCT.md](./PRODUCT.md) and [D
 | `#005BAC` | Beihang Blue | Primary actions, active segmented tabs, slider progress, focus |
 | `#003DA6` | Beihang Hover | Hover states, soft-blue badge contrast |
 | `#009BDE` | Sky Focus | Dark-viewport focus rings, split-wipe divider highlight |
-| `#EAF3FC` | Beihang Soft | Dataset badges, `Ours (Pending)` row tint, selection highlight |
+| `#EAF3FC` | Beihang Soft | Dataset badges, `DTGT (Ours)` row tint, selection highlight |
 | `#F7F9FC` | Cool Paper | Primary light reading background |
 | `#FFFFFF` | Crisp Surface | Transport bars, TL;DR box, BibTeX block, table surface |
 | `#EEF4FA` | Subtle Paper | Top utility strip, segmented track, table header |

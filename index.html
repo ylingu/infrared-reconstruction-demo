@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F7F9FC">
-  <meta name="description" content="Dynamic 3D and 4D infrared scene reconstruction project page featuring synchronized thermal sequences, interactive 3D point cloud, 2D qualitative comparisons, and dynamic motion masks.">
-  <title>Physically Consistent Dynamic 3D Scene Reconstruction from Monocular Infrared Sequences</title>
+  <meta name="description" content="DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes — ICML 2027 draft project page with synchronized thermal sequences, 3D point cloud preview, qualitative comparisons, and quantitative benchmarks.">
+  <title>DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23005BAC'/%3E%3Cpath d='M16 6L25 11V21L16 26L7 21V11L16 6Z' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23FF9E57'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
   <script src="./assets/scene17-cloud.js" defer></script>
@@ -17,7 +17,7 @@
 
   <div class="utility-bar">
     <div class="shell utility-inner">
-      <span class="draft-badge">Draft Preview · Template Copy</span>
+      <span class="draft-badge">ICML 2027 Draft · Anonymous Preview</span>
       <nav class="top-nav" aria-label="Page sections">
         <a href="#reconstruction">Reconstruction</a>
         <a href="#abstract">Abstract</a>
@@ -31,17 +31,14 @@
   </div>
 
   <header class="shell paper-header" aria-labelledby="project-title">
-    <!-- REPLACE: Final paper title -->
-    <h1 id="project-title">Physically Consistent Dynamic 3D Scene Reconstruction from Monocular Infrared Sequences</h1>
-    <!-- REPLACE: Final author list and affiliations -->
+    <!-- Title synced from Overleaf DTGT(ICML2027); verify on camera-ready -->
+    <h1 id="project-title">DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes</h1>
+    <!-- REPLACE: Final author list and affiliations once double-blind review ends -->
     <ul class="paper-authors" aria-label="Authors">
-      <li>Author One<sup>1</sup></li>
-      <li>Author Two<sup>1</sup></li>
-      <li>Author Three<sup>2</sup></li>
+      <li>Anonymous Authors</li>
     </ul>
     <ul class="paper-affiliations" aria-label="Affiliations">
-      <li><sup>1</sup> Beihang University</li>
-      <li><sup>2</sup> Collaborating Institution</li>
+      <li>Double-Blind Submission · ICML&nbsp;2027&nbsp;Draft</li>
     </ul>
 
     <div class="hero-meta-bar">
@@ -85,14 +82,14 @@
 
       <div class="hero-badges">
         <!-- REPLACE: Update venue or preprint badge once finalized -->
-        <span class="meta-pill">Preprint · Under Preparation</span>
-        <span class="meta-pill mono-pill">Dynamic_LTR / scene17</span>
+        <span class="meta-pill">ICML 2027 Draft · Under Review</span>
+        <span class="meta-pill mono-pill">ThermoInst · 428 Scenes</span>
       </div>
     </div>
 
     <div class="tldr-box">
-      <!-- REPLACE: Final one-sentence TL;DR summary -->
-      <p><strong>TL;DR:</strong> We reconstruct dynamically evolving 3D scenes from monocular thermal infrared sequences by decoupling persistent static thermal structure from moving objects under physically consistent spatiotemporal regularization.</p>
+      <!-- Summary grounded in Overleaf DTGT(ICML2027) Sec. 3-4 -->
+      <p><strong>TL;DR:</strong> Built on frozen VGGT camera and depth heads, <strong>DTGT</strong> reconstructs dynamic 4D thermal scenes in a single feed-forward pass (1.45 s on Dynamic_LTR) without input camera poses or test-time optimization, combining identity–geometry dynamic association (IGDA), trajectory-prior motion prediction (TPMP), and condition-guided Gaussian rendering (CGGR).</p>
     </div>
   </header>
 
@@ -101,7 +98,7 @@
       <div class="section-heading">
         <div>
           <h2 id="reconstruction-title">Dynamic Point Cloud</h2>
-          <p class="section-summary">Synchronized thermal sequence and interactive 3D point-cloud preview from Dynamic_LTR.</p>
+          <p class="section-summary">Pose-free dynamic thermal sequence from Dynamic_LTR paired with an interactive 3D point-cloud preview separating static scene geometry from moving emitters.</p>
         </div>
         <p class="meta-pill mono-pill">Dynamic_LTR / scene17</p>
       </div>
@@ -190,15 +187,15 @@
         <div class="abstract-aside">
           <h2 id="abstract-title">Abstract</h2>
           <ul class="keyword-list" aria-label="Research keywords">
-            <li>Monocular Thermal 4D</li>
-            <li>Dynamic Motion Masks</li>
-            <li>Spatiotemporal Geometry</li>
+            <li>Feed-Forward 4D Thermal</li>
+            <li>IGDA · TPMP · CGGR</li>
+            <li>ThermoInst (34,320 Frames)</li>
           </ul>
         </div>
         <div>
-          <!-- REPLACE: Final abstract prose -->
+          <!-- REPLACE: Overleaf example_paper.tex \begin{abstract} still holds ICML template placeholder; replace with final verbatim abstract once drafted -->
           <p class="abstract-body">
-            Reconstructing dynamic 3D scenes from monocular long-wave infrared (LWIR) video presents coupled geometric and radiometric challenges: low spatial texture suppresses reliable correspondence matching, thermal diffusion blurs object boundaries across time, and moving targets violate multi-view static triangulation assumptions. To address these limitations, we decompose monocular thermal sequences into persistent static scene structure and motion-gated dynamic regions, anchoring spatiotemporal primitives with physically consistent thermal radiance constraints. Evaluated on Dynamic_LTR sequences, this representation aims to preserve crisp structural silhouettes while enabling faithful novel-view synthesis and temporal interpolation across complex moving traffic scenes.
+            Reconstructing dynamic 4D scenes from monocular thermal infrared sequences is challenging because weak spatial texture, boundary diffusion, and unposed moving targets degrade feature correspondence and per-scene optimization. We propose <strong>DTGT</strong>, a feed-forward framework built on frozen VGGT camera and depth heads that reconstructs dynamic thermal scenes in a single pass (1.45 s on Dynamic_LTR) without input camera poses or test-time optimization. DTGT couples identity–geometry dynamic association (IGDA) via Hungarian matching and pixel-level membership refinement, trajectory-prior-guided spatiotemporal motion prediction (TPMP) combining PCHIP center priors with weighted least-squares local velocity fields, and condition-guided Gaussian rendering (CGGR) with bounded residual refinement (&gamma; = 0.2). Supported by the newly curated <strong>ThermoInst</strong> dataset (428 scenes, 1,716 clips, 34,320 annotated frames), DTGT achieves 27.97 / 28.84 / 30.92 PSNR on Dynamic_LTR, DUT-VTUAV, and FLIR_ADAS alongside 84.88 IoU<sub>all</sub> and 67.43 IoU<sub>held-out</sub> for dynamic object segmentation.
           </p>
         </div>
       </div>
@@ -208,78 +205,78 @@
       <div class="section-heading">
         <div>
           <h2 id="method-title">Method Overview</h2>
-          <p class="section-summary">Conceptual overview of thermal decoupling, spatiotemporal representation, and consistent 4D rendering.</p>
+          <p class="section-summary">Frozen VGGT camera and depth backbone paired with three learnable heads: IGDA, TPMP, and CGGR.</p>
         </div>
-        <span class="meta-pill notice-pill">Figure Placeholder</span>
+        <span class="meta-pill notice-pill">Schematic · Pending Fig. 1</span>
       </div>
 
-      <!-- REPLACE: Final pipeline architecture SVG or exported figure -->
+      <!-- REPLACE: Replace with exported Fig. 1 (fig:overview) once created in Overleaf -->
       <figure class="method-figure">
         <div class="method-diagram-scroll">
-          <svg class="method-diagram" viewBox="0 0 920 196" role="img" aria-label="Conceptual four-stage reconstruction pipeline diagram: Thermal Sequence to Motion Masking to Spatiotemporal 3D to 4D Synthesis">
+          <svg class="method-diagram" viewBox="0 0 920 196" role="img" aria-label="DTGT feed-forward pipeline diagram: Frozen VGGT backbone to IGDA Head to TPMP Head to CGGR Head">
             <defs>
               <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 1 2 L 8 5 L 1 8 z" fill="#005BAC"/>
               </marker>
             </defs>
 
-            <!-- Stage 1 -->
+            <!-- Stage 1: Frozen VGGT -->
             <rect x="12" y="24" width="196" height="142" rx="8" fill="#F7F9FC" stroke="#BCCCE0" stroke-width="1.5"/>
             <rect x="28" y="42" width="164" height="46" rx="4" fill="#0D1720"/>
             <path d="M40 73 L72 56 L104 66 L138 53 L178 72" fill="none" stroke="#6EC8BD" stroke-width="2"/>
             <circle cx="128" cy="63" r="6" fill="#FF9E57"/>
-            <text x="28" y="116" fill="#17263B" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600">Thermal Sequence</text>
-            <text x="28" y="140" fill="#4B5B70" font-family="IBM Plex Mono, monospace" font-size="13">LWIR frames (5 fps)</text>
+            <text x="28" y="116" fill="#17263B" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="600">Frozen VGGT</text>
+            <text x="28" y="140" fill="#4B5B70" font-family="IBM Plex Mono, monospace" font-size="14">Camera &amp; depth</text>
 
             <line x1="208" y1="95" x2="244" y2="95" stroke="#005BAC" stroke-width="2" marker-end="url(#arrow-head)"/>
 
-            <!-- Stage 2 -->
+            <!-- Stage 2: IGDA Head -->
             <rect x="248" y="24" width="196" height="142" rx="8" fill="#F7F9FC" stroke="#BCCCE0" stroke-width="1.5"/>
             <rect x="264" y="42" width="78" height="46" rx="4" fill="#101E28" stroke="#6EC8BD" stroke-width="1.25"/>
-            <text x="303" y="70" text-anchor="middle" fill="#E1EDEF" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500">Static</text>
+            <text x="303" y="70" text-anchor="middle" fill="#E1EDEF" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="500">Static</text>
             <rect x="350" y="42" width="78" height="46" rx="4" fill="#101E28" stroke="#FF9E57" stroke-width="1.25"/>
-            <text x="389" y="70" text-anchor="middle" fill="#E1EDEF" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500">Motion</text>
-            <text x="264" y="116" fill="#17263B" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600">Motion Masking</text>
-            <text x="264" y="140" fill="#4B5B70" font-family="IBM Plex Mono, monospace" font-size="13">Static vs. dynamic</text>
+            <text x="389" y="70" text-anchor="middle" fill="#E1EDEF" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="500">Instance</text>
+            <text x="264" y="116" fill="#17263B" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="600">IGDA Head</text>
+            <text x="264" y="140" fill="#4B5B70" font-family="IBM Plex Mono, monospace" font-size="14">DPT + Hungarian</text>
 
             <line x1="444" y1="95" x2="480" y2="95" stroke="#005BAC" stroke-width="2" marker-end="url(#arrow-head)"/>
 
-            <!-- Stage 3 -->
+            <!-- Stage 3: TPMP Head -->
             <rect x="484" y="24" width="196" height="142" rx="8" fill="#EAF3FC" stroke="#005BAC" stroke-width="1.5"/>
             <circle cx="540" cy="65" r="14" fill="#0D1720" stroke="#6EC8BD" stroke-width="1.5"/>
             <circle cx="582" cy="65" r="14" fill="#0D1720" stroke="#009BDE" stroke-width="1.5"/>
             <circle cx="624" cy="65" r="14" fill="#0D1720" stroke="#FF9E57" stroke-width="1.5"/>
-            <text x="500" y="116" fill="#17263B" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600">Spatiotemporal 3D</text>
-            <text x="500" y="140" fill="#003DA6" font-family="IBM Plex Mono, monospace" font-size="13">Canonical + deform</text>
+            <text x="500" y="116" fill="#17263B" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="600">TPMP Head</text>
+            <text x="500" y="140" fill="#003DA6" font-family="IBM Plex Mono, monospace" font-size="14">PCHIP + WLS field</text>
 
             <line x1="680" y1="95" x2="716" y2="95" stroke="#005BAC" stroke-width="2" marker-end="url(#arrow-head)"/>
 
-            <!-- Stage 4 -->
+            <!-- Stage 4: CGGR Head -->
             <rect x="720" y="24" width="188" height="142" rx="8" fill="#F7F9FC" stroke="#BCCCE0" stroke-width="1.5"/>
             <rect x="736" y="42" width="156" height="46" rx="4" fill="#0D1720"/>
             <rect x="752" y="53" width="52" height="24" rx="3" fill="none" stroke="#6EC8BD" stroke-width="1.5"/>
             <rect x="822" y="53" width="52" height="24" rx="3" fill="none" stroke="#FF9E57" stroke-width="1.5"/>
-            <text x="736" y="116" fill="#17263B" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600">4D Synthesis</text>
-            <text x="736" y="140" fill="#4B5B70" font-family="IBM Plex Mono, monospace" font-size="13">Interpolated views</text>
+            <text x="736" y="116" fill="#17263B" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="600">CGGR Head</text>
+            <text x="736" y="140" fill="#4B5B70" font-family="IBM Plex Mono, monospace" font-size="14">4DGS + FCN (γ=0.2)</text>
           </svg>
         </div>
         <figcaption class="method-caption">
-          <strong>Figure Placeholder:</strong> Conceptual four-stage reconstruction pipeline illustrating sequence ingestion, motion masking, decoupled spatiotemporal 3D modeling, and 4D thermal view synthesis. Replace this schematic with the final paper architecture figure.
+          <strong>Schematic (Pending Fig. 1):</strong> DTGT freezes VGGT camera and depth prediction heads and trains three specialized heads in staged fashion: IGDA for cross-frame dynamic instance association, TPMP for trajectory-prior velocity prediction, and CGGR for condition-guided 4D Gaussian rendering.
         </figcaption>
       </figure>
 
       <div class="method-stages">
         <div class="stage-item">
-          <h3>Temporal Thermal Decomposition</h3>
-          <p>Identifies dynamic motion masks across contiguous frames so static background structures remain anchored while moving emitters are isolated.</p>
+          <h3>IGDA · Dynamic Association</h3>
+          <p>A shared DPT decoder predicts dynamic probability maps and unit-normalized identity embeddings, linking instances via 3D-consistent Hungarian matching and an MLP membership refinement head for merged regions.</p>
         </div>
         <div class="stage-item">
-          <h3>Decoupled Spatiotemporal 3D</h3>
-          <p>Pairs a canonical structural scaffold with time-varying deformation trajectories to handle non-rigid motion under monocular parallax limits.</p>
+          <h3>TPMP · Motion Prediction</h3>
+          <p>Anchors each object to a PCHIP center trajectory prior and solves a shared local velocity field in closed form via regularized weighted least squares over bidirectional surface correspondences.</p>
         </div>
         <div class="stage-item">
-          <h3>Physically Regularized Synthesis</h3>
-          <p>Maintains thermal radiance continuity across interpolated timestamps to minimize ghosting and background smear.</p>
+          <h3>CGGR · Gaussian Rendering</h3>
+          <p>Decodes per-pixel 4D Gaussians transported by TPMP and applies a lightweight FCN conditional refinement head (&gamma; = 0.2) conditioned on initial render, nearest frame, opacity, depth, and time offset.</p>
         </div>
       </div>
     </section>
@@ -335,13 +332,13 @@
             </figcaption>
           </figure>
 
-          <!-- REPLACE: Insert Ours comparison figure card here once final renders are ready:
+          <!-- REPLACE: Insert DTGT (Ours) comparison figure card here once scene17 2D renders are exported:
           <figure class="media-figure compare-card is-ours">
             <div class="frame still-frame">
-              <img id="compare-ours" src="./assets/compare/ours/00001.png" alt="Frame 01 · Ours">
+              <img id="compare-ours" src="./assets/compare/dtgt/00001.png" alt="Frame 01 · DTGT (Ours)">
             </div>
             <figcaption class="strip-caption">
-              <span>Ours</span>
+              <span>DTGT (Ours)</span>
               <span class="role-badge is-ours-badge">Ours</span>
             </figcaption>
           </figure>
@@ -373,7 +370,7 @@
                 <option value="reference" selected>Ground Truth (Reference)</option>
                 <option value="dggt">Active DGGT Baseline</option>
                 <option value="physir">PhysIR (Default TI)</option>
-                <!-- REPLACE: Add <option value="ours">Ours</option> when Ours frames exist -->
+                <!-- REPLACE: Add <option value="ours">DTGT (Ours)</option> when DTGT renders exist -->
               </select>
             </div>
             <div class="wipe-field">
@@ -382,7 +379,7 @@
                 <option value="reference">Ground Truth (Reference)</option>
                 <option value="dggt" selected>Active DGGT Baseline</option>
                 <option value="physir">PhysIR (Default TI)</option>
-                <!-- REPLACE: Add <option value="ours">Ours</option> when Ours frames exist -->
+                <!-- REPLACE: Add <option value="ours">DTGT (Ours)</option> when DTGT renders exist -->
               </select>
             </div>
             <p class="wipe-help">Drag the divider horizontally across the frame, touch-scrub, or focus the handle and press Left/Right arrow keys while playback loops.</p>
@@ -424,63 +421,321 @@
       <div class="section-heading">
         <div>
           <h2 id="results-title">Quantitative Results</h2>
-          <p class="section-summary">Benchmark structure on Dynamic_LTR (scene17). Numeric results are withheld pending final evaluation.</p>
+          <p class="section-summary">Novel-view synthesis, dynamic object segmentation, and ablation benchmarks across 55 test sequences (4 input frames, 16 held-out targets).</p>
         </div>
       </div>
 
-      <div class="table-scroll">
-        <table class="results-table">
-          <caption class="sr-only">Quantitative benchmark table on Dynamic_LTR scene17 with pending placeholder cells</caption>
-          <thead>
-            <tr>
-              <th scope="col">Method</th>
-              <th scope="col">Role</th>
-              <!-- REPLACE: Confirm final metric columns -->
-              <th scope="col" class="num">PSNR (↑)</th>
-              <th scope="col" class="num">SSIM (↑)</th>
-              <th scope="col" class="num">LPIPS (↓)</th>
-              <th scope="col" class="num">tLPIPS (↓)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>PhysIR (Default TI)</td>
-              <td><span class="role-badge is-baseline">Baseline</span></td>
-              <td class="num">&ndash;</td>
-              <td class="num">&ndash;</td>
-              <td class="num">&ndash;</td>
-              <td class="num">&ndash;</td>
-            </tr>
-            <tr>
-              <td>DGGT + RIFE</td>
-              <td><span class="role-badge is-baseline">Baseline</span></td>
-              <td class="num">&ndash;</td>
-              <td class="num">&ndash;</td>
-              <td class="num">&ndash;</td>
-              <td class="num">&ndash;</td>
-            </tr>
-            <tr>
-              <td>DGGT + TAPIP3D</td>
-              <td><span class="role-badge is-baseline">Baseline</span></td>
-              <td class="num">&ndash;</td>
-              <td class="num">&ndash;</td>
-              <td class="num">&ndash;</td>
-              <td class="num">&ndash;</td>
-            </tr>
-            <!-- REPLACE: Populate verified metrics for Ours when evaluation finishes -->
-            <tr class="is-ours">
-              <td>Ours (Pending)</td>
-              <td><span class="role-badge is-ours-badge">Ours · Pending</span></td>
-              <td class="num">&ndash;</td>
-              <td class="num">&ndash;</td>
-              <td class="num">&ndash;</td>
-              <td class="num">&ndash;</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="results-toolbar">
+        <div class="segmented-group" role="tablist" aria-label="Benchmark dataset or study">
+          <button type="button" class="seg-btn" id="tab-dynamic-ltr" role="tab" aria-selected="true" aria-controls="panel-dynamic-ltr" data-result-tab="dynamic-ltr">Dynamic_LTR</button>
+          <button type="button" class="seg-btn" id="tab-dut-vtuav" role="tab" aria-selected="false" aria-controls="panel-dut-vtuav" data-result-tab="dut-vtuav" tabindex="-1">DUT-VTUAV</button>
+          <button type="button" class="seg-btn" id="tab-flir-adas" role="tab" aria-selected="false" aria-controls="panel-flir-adas" data-result-tab="flir-adas" tabindex="-1">FLIR_ADAS</button>
+          <button type="button" class="seg-btn" id="tab-segmentation" role="tab" aria-selected="false" aria-controls="panel-segmentation" data-result-tab="segmentation" tabindex="-1">Dynamic Seg.</button>
+          <button type="button" class="seg-btn" id="tab-ablation" role="tab" aria-selected="false" aria-controls="panel-ablation" data-result-tab="ablation" tabindex="-1">Ablation</button>
+        </div>
+        <div class="rank-legend" aria-label="Table highlight key">
+          <span><i class="rank-swatch swatch-1" aria-hidden="true"></i>Best</span>
+          <span><i class="rank-swatch swatch-2" aria-hidden="true"></i>Second-best</span>
+        </div>
       </div>
+
+      <div id="panel-dynamic-ltr" role="tabpanel" aria-labelledby="tab-dynamic-ltr" data-result-panel="dynamic-ltr">
+        <div class="table-scroll">
+          <table class="results-table">
+            <caption class="sr-only">Quantitative comparison on Dynamic_LTR (10 sequences)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col" class="num">PSNR (↑)</th>
+                <th scope="col" class="num">SSIM (↑)</th>
+                <th scope="col" class="num">LPIPS (↓)</th>
+                <th scope="col" class="num">Time (s)</th>
+                <th scope="col">Dynamic</th>
+                <th scope="col">Zero-shot</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Thermal3DGS</td>
+                <td class="num">25.44</td>
+                <td class="num rank-2">0.882</td>
+                <td class="num">0.192</td>
+                <td class="num">500.34</td>
+                <td><span class="bool-no">No</span></td>
+                <td><span class="bool-no">No</span></td>
+              </tr>
+              <tr>
+                <td>DTGS</td>
+                <td class="num">25.21</td>
+                <td class="num">0.863</td>
+                <td class="num">0.218</td>
+                <td class="num">165.46</td>
+                <td><span class="bool-yes">Yes</span></td>
+                <td><span class="bool-no">No</span></td>
+              </tr>
+              <tr>
+                <td>PhysIR-Splat</td>
+                <td class="num rank-2">25.91</td>
+                <td class="num">0.869</td>
+                <td class="num">0.234</td>
+                <td class="num">1342.10</td>
+                <td><span class="bool-no">No</span></td>
+                <td><span class="bool-no">No</span></td>
+              </tr>
+              <tr>
+                <td>AnySplat</td>
+                <td class="num">24.82</td>
+                <td class="num">0.864</td>
+                <td class="num rank-2">0.166</td>
+                <td class="num rank-2">0.23</td>
+                <td><span class="bool-no">No</span></td>
+                <td><span class="bool-yes">Yes</span></td>
+              </tr>
+              <tr>
+                <td>NoPoSplat</td>
+                <td class="num">23.89</td>
+                <td class="num">0.810</td>
+                <td class="num">0.231</td>
+                <td class="num">17.53</td>
+                <td><span class="bool-no">No</span></td>
+                <td><span class="bool-yes">Yes</span></td>
+              </tr>
+              <tr>
+                <td>NoPo4D</td>
+                <td class="num">24.54</td>
+                <td class="num">0.862</td>
+                <td class="num">0.217</td>
+                <td class="num rank-1">0.21</td>
+                <td><span class="bool-yes">Yes</span></td>
+                <td><span class="bool-yes">Yes</span></td>
+              </tr>
+              <tr>
+                <td>DGGT</td>
+                <td class="num">23.81</td>
+                <td class="num">0.840</td>
+                <td class="num">0.220</td>
+                <td class="num">1.54</td>
+                <td><span class="bool-yes">Yes</span></td>
+                <td><span class="bool-yes">Yes</span></td>
+              </tr>
+              <tr class="is-ours">
+                <td>DTGT <span class="role-badge is-ours-badge">Ours</span></td>
+                <td class="num rank-1">27.97</td>
+                <td class="num rank-1">0.905</td>
+                <td class="num rank-1">0.145</td>
+                <td class="num">1.45</td>
+                <td><span class="bool-yes">Yes</span></td>
+                <td><span class="bool-yes">Yes</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-dut-vtuav" role="tabpanel" aria-labelledby="tab-dut-vtuav" data-result-panel="dut-vtuav" hidden>
+        <div class="table-scroll">
+          <table class="results-table">
+            <caption class="sr-only">Quantitative comparison on DUT-VTUAV test split (25 sequences)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col" class="num">PSNR (↑)</th>
+                <th scope="col" class="num">SSIM (↑)</th>
+                <th scope="col" class="num">LPIPS (↓)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>PhysIR-Splat</td>
+                <td class="num rank-2">27.12</td>
+                <td class="num rank-2">0.856</td>
+                <td class="num rank-1">0.123</td>
+              </tr>
+              <tr>
+                <td>AnySplat</td>
+                <td class="num">25.21</td>
+                <td class="num">0.846</td>
+                <td class="num">0.139</td>
+              </tr>
+              <tr>
+                <td>NoPoSplat</td>
+                <td class="num">22.73</td>
+                <td class="num">0.728</td>
+                <td class="num">0.202</td>
+              </tr>
+              <tr>
+                <td>NoPo4D</td>
+                <td class="num">22.27</td>
+                <td class="num">0.755</td>
+                <td class="num">0.237</td>
+              </tr>
+              <tr>
+                <td>DGGT</td>
+                <td class="num">22.99</td>
+                <td class="num">0.766</td>
+                <td class="num">0.226</td>
+              </tr>
+              <tr class="is-ours">
+                <td>DTGT <span class="role-badge is-ours-badge">Ours</span></td>
+                <td class="num rank-1">28.84</td>
+                <td class="num rank-1">0.867</td>
+                <td class="num rank-2">0.136</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-flir-adas" role="tabpanel" aria-labelledby="tab-flir-adas" data-result-panel="flir-adas" hidden>
+        <div class="table-scroll">
+          <table class="results-table">
+            <caption class="sr-only">Quantitative comparison on FLIR_ADAS (20 sequences)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col" class="num">PSNR (↑)</th>
+                <th scope="col" class="num">SSIM (↑)</th>
+                <th scope="col" class="num">LPIPS (↓)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>PhysIR-Splat</td>
+                <td class="num rank-2">28.03</td>
+                <td class="num rank-2">0.897</td>
+                <td class="num">0.179</td>
+              </tr>
+              <tr>
+                <td>AnySplat</td>
+                <td class="num">27.87</td>
+                <td class="num">0.878</td>
+                <td class="num rank-2">0.153</td>
+              </tr>
+              <tr>
+                <td>NoPoSplat</td>
+                <td class="num">25.10</td>
+                <td class="num">0.801</td>
+                <td class="num">0.197</td>
+              </tr>
+              <tr>
+                <td>NoPo4D</td>
+                <td class="num">24.22</td>
+                <td class="num">0.859</td>
+                <td class="num">0.203</td>
+              </tr>
+              <tr>
+                <td>DGGT</td>
+                <td class="num">24.66</td>
+                <td class="num">0.846</td>
+                <td class="num">0.223</td>
+              </tr>
+              <tr class="is-ours">
+                <td>DTGT <span class="role-badge is-ours-badge">Ours</span></td>
+                <td class="num rank-1">30.92</td>
+                <td class="num rank-1">0.923</td>
+                <td class="num rank-1">0.117</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-segmentation" role="tabpanel" aria-labelledby="tab-segmentation" data-result-panel="segmentation" hidden>
+        <div class="table-scroll">
+          <table class="results-table">
+            <caption class="sr-only">Dynamic object segmentation mIoU comparison on Dynamic_LTR</caption>
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col" class="num">IoU<sub>all</sub> (↑)</th>
+                <th scope="col" class="num">IoU<sub>held-out</sub> (↑)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>TherNet</td>
+                <td class="num">35.98</td>
+                <td class="num">&ndash;</td>
+              </tr>
+              <tr>
+                <td>DGGT</td>
+                <td class="num">54.61</td>
+                <td class="num">21.66</td>
+              </tr>
+              <tr>
+                <td>DGGT*</td>
+                <td class="num rank-2">77.08</td>
+                <td class="num rank-2">45.65</td>
+              </tr>
+              <tr class="is-ours">
+                <td>DTGT <span class="role-badge is-ours-badge">Ours</span></td>
+                <td class="num rank-1">84.88</td>
+                <td class="num rank-1">67.43</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-ablation" role="tabpanel" aria-labelledby="tab-ablation" data-result-panel="ablation" hidden>
+        <div class="table-scroll">
+          <table class="results-table">
+            <caption class="sr-only">Ablation study averaged across all 55 test scenes</caption>
+            <thead>
+              <tr>
+                <th scope="col">Variant</th>
+                <th scope="col">Association</th>
+                <th scope="col">Motion</th>
+                <th scope="col">Rendering</th>
+                <th scope="col" class="num">Avg. PSNR (↑)</th>
+                <th scope="col" class="num">Avg. SSIM (↑)</th>
+                <th scope="col" class="num">Avg. LPIPS (↓)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>w/o IGDA</td>
+                <td>Overlap-Based</td>
+                <td>TPMP</td>
+                <td>CGGR</td>
+                <td class="num">28.42</td>
+                <td class="num">0.752</td>
+                <td class="num">0.185</td>
+              </tr>
+              <tr>
+                <td>w/o TPMP</td>
+                <td>IGDA</td>
+                <td>Centroid Interp.</td>
+                <td>CGGR</td>
+                <td class="num rank-2">28.91</td>
+                <td class="num rank-2">0.886</td>
+                <td class="num rank-2">0.153</td>
+              </tr>
+              <tr>
+                <td>w/o Cond. Ref.</td>
+                <td>IGDA</td>
+                <td>TPMP</td>
+                <td>CGGR (Raw)</td>
+                <td class="num">28.70</td>
+                <td class="num">0.882</td>
+                <td class="num">0.177</td>
+              </tr>
+              <tr class="is-ours">
+                <td>Full DTGT <span class="role-badge is-ours-badge">Ours</span></td>
+                <td>IGDA</td>
+                <td>TPMP</td>
+                <td>CGGR</td>
+                <td class="num rank-1">29.44</td>
+                <td class="num rank-1">0.894</td>
+                <td class="num rank-1">0.131</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <p class="table-footnote">
-        Note: All metric cells display &ldquo;&ndash;&rdquo; as placeholders pending final benchmark evaluation on Dynamic_LTR; no quantitative numbers are fabricated or interpolated.<!-- REPLACE: Add dataset split and protocol details once scores are populated -->
+        Protocol: 20-frame sequences evaluated with 4 input frames and 16 held-out target frames across Dynamic_LTR (10), DUT-VTUAV test split (25, zero overlap with ThermoInst), and FLIR_ADAS (20) on a single NVIDIA RTX PRO 6000 GPU. DGGT* denotes DGGT fine-tuned on ThermoInst (428 scenes, 1,716 clips, 34,320 annotated frames).
       </p>
     </section>
 
@@ -488,7 +743,7 @@
       <div class="section-heading">
         <div>
           <h2 id="masks-title">Dynamic Motion Masks</h2>
-          <p class="section-summary">Three synchronized temporal segments from scene17 showing existing motion annotations excluding ignore masks (the final segment pads frame 19 to match duration).</p>
+          <p class="section-summary">Three synchronized temporal segments from Dynamic_LTR (scene17) showing motion-mask annotations excluding ignore masks (the final segment pads frame 19 to match duration). DTGT reaches 84.88 IoU<sub>all</sub> and 67.43 IoU<sub>held-out</sub> on Dynamic_LTR dynamic segmentation.</p>
         </div>
       </div>
 
@@ -581,12 +836,12 @@
           <span>Copy BibTeX</span>
         </button>
       </div>
-      <!-- REPLACE: Final BibTeX citation entry -->
-      <pre class="citation-block"><code id="bibtex-entry">@misc{buaa_ir4d_2026,
-  title  = {Physically Consistent Dynamic 3D Scene Reconstruction from Monocular Infrared Sequences},
-  author = {Author One and Author Two and Author Three},
-  year   = {2026},
-  note   = {Preprint under preparation, Beihang University}
+      <!-- REPLACE: Add final author list and publication venue once de-anonymized -->
+      <pre class="citation-block"><code id="bibtex-entry">@misc{dtgt2027,
+  title  = {DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes},
+  author = {Anonymous Authors},
+  year   = {2027},
+  note   = {Under review at International Conference on Machine Learning (ICML 2027 Draft)}
 }</code></pre>
       <p id="copy-status" class="copy-status" role="status" hidden></p>
     </section>
@@ -598,7 +853,7 @@
 
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <span>Infrared Dynamic 3D Scene Reconstruction · Beihang University Draft Preview</span>
+      <span>DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes · ICML 2027 Draft Preview</span>
       <a href="#top" id="back-to-top" class="back-to-top">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M8 13V3"/>

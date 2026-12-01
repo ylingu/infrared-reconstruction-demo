@@ -171,6 +171,9 @@
   --error-bg: #FDF2F0;
   --error-border: #E5B9B2;
   --ours-border: #9EC3E8;
+  --rank-1-bg: #DCEBFB;
+  --rank-2-bg: #FDF3E3;
+  --rank-2-ink: #7A4614;
   --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -249,6 +252,13 @@ sup {
   line-height: 1;
   vertical-align: super;
   padding-inline-start: 2px;
+}
+
+sub {
+  font-size: 0.75rem;
+  line-height: 1;
+  vertical-align: sub;
+  padding-inline-start: 1px;
 }
 
 :focus-visible {
@@ -969,7 +979,7 @@ h3 {
 .method-diagram {
   display: block;
   width: 100%;
-  min-width: 720px;
+  min-width: 820px;
   height: auto;
 }
 
@@ -1051,7 +1061,8 @@ h3 {
   color: var(--ink);
 }
 
-.seg-btn[aria-pressed="true"] {
+.seg-btn[aria-pressed="true"],
+.seg-btn[aria-selected="true"] {
   background: var(--surface);
   border-color: var(--line);
   color: var(--accent);
@@ -1255,6 +1266,48 @@ h3 {
 }
 
 /* Section 5: Quantitative Results (Booktabs 3-line table) */
+.results-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.rank-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.rank-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rank-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.swatch-1 {
+  background: var(--rank-1-bg);
+  border: 1px solid var(--ours-border);
+}
+
+.swatch-2 {
+  background: var(--rank-2-bg);
+  border: 1px solid var(--notice-border);
+}
+
 .table-scroll {
   overflow-x: auto;
   border-radius: var(--radius-sm);
@@ -1297,6 +1350,34 @@ h3 {
   vertical-align: middle;
 }
 
+.results-table td .role-badge {
+  margin-inline-start: 8px;
+}
+
+.results-table td.rank-1 {
+  background: var(--rank-1-bg);
+  color: var(--accent-hover);
+  font-weight: 700;
+}
+
+.results-table td.rank-2 {
+  background: var(--rank-2-bg);
+  color: var(--rank-2-ink);
+  font-weight: 600;
+}
+
+.bool-yes {
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bool-no {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
 .results-table tbody tr:last-child {
   border-bottom: 2px solid var(--ink);
 }
@@ -1315,7 +1396,7 @@ h3 {
 }
 
 .table-footnote {
-  max-width: 60ch;
+  max-width: 68ch;
   margin-top: 12px;
   color: var(--muted);
   font-size: 0.8125rem;
