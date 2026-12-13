@@ -41,6 +41,7 @@
   let pendingClipId = 3;
   let activeLoadId = null;
   let videoURL = null;
+  let abortVideoDecode = null;
   let requestSeq = 0;
   let anysplatSeq = 0;
   let currentFrame = -1;
@@ -409,10 +410,56 @@
     setFrame(Math.min(total - 1, Math.floor(clamped)));
   }
 
-  function pickVideoFile(selectedClip) {
+  function getVideoCandidates(selectedClip) {
+    const webm = selectedClip.video;
+    const mp4 = webm.replace(/\.webm$/i, '.mp4');
     const canWebm = video.canPlayType('video/webm; codecs="vp9"') || video.canPlayType('video/webm');
-    if (canWebm) return selectedClip.video;
-    return selectedClip.video.replace(/\.webm$/, '.mp4');
+    if (mp4 === webm) return [webm];
+    return canWebm ? [webm, mp4] : [mp4, webm];
+  }
+
+  async function fetchVideoBlob(relPath) {
+    const r = await fetch(`./assets/motion/${relPath}`);
+    if (!r.ok) throw new Error(`Could not load reference thermal video (${r.status}).`);
+    return r.blob();
+  }
+
+  async function decodeVideoBlob(blob, posterRel, token) {
+    const candidateUrl = URL.createObjectURL(blob);
+    try {
+      video.poster = `./assets/motion/${posterRel}`;
+      await new Promise((resolve, reject) => {
+        const cleanup = () => {
+          video.onloadeddata = null;
+          video.onerror = null;
+          abortVideoDecode = null;
+        };
+        abortVideoDecode = () => {
+          cleanup();
+          resolve();
+        };
+        video.onloadeddata = () => {
+          cleanup();
+          resolve();
+        };
+        video.onerror = () => {
+          cleanup();
+          reject(new Error('Reference thermal video could not be decoded.'));
+        };
+        video.src = candidateUrl;
+        video.load();
+      });
+      if (token !== requestSeq) {
+        URL.revokeObjectURL(candidateUrl);
+        return false;
+      }
+      if (videoURL) URL.revokeObjectURL(videoURL);
+      videoURL = candidateUrl;
+      return true;
+    } catch (err) {
+      URL.revokeObjectURL(candidateUrl);
+      throw err;
+    }
   }
 
   async function ensureAnysplatLoaded() {
@@ -461,6 +508,9 @@
     clearError();
     setActiveClipIndicators(id);
     stopProgressLoop();
+    if (abortVideoDecode) abortVideoDecode();
+    video.onloadeddata = null;
+    video.onerror = null;
     video.pause();
     video.removeAttribute('src');
     video.load();
@@ -489,13 +539,11 @@
       const methodsToLoad = activeMethods();
       methodsToLoad.forEach((m) => initMethodCanvas(m));
 
-      const videoRel = pickVideoFile(selected);
-      const [buffers, videoBlob] = await Promise.all([
+      const videoCandidates = getVideoCandidates(selected);
+      const primaryBlobPromise = fetchVideoBlob(videoCandidates[0]).catch((err) => ({ __error: err }));
+      const [buffers, primaryResult] = await Promise.all([
         Promise.all(methodsToLoad.map((m) => fetchPossiblyGzipped(`./assets/motion/${selected.methods[m].file}`))),
-        fetch(`./assets/motion/${videoRel}`).then((r) => {
-          if (!r.ok) throw new Error(`Could not load reference thermal video (${r.status}).`);
-          return r.blob();
-        }),
+        primaryBlobPromise,
       ]);
       if (token !== requestSeq) return;
 
@@ -509,14 +557,26 @@
       if (labelEl) labelEl.textContent = CLIP_LABELS[id] || `DUT-VTUAV · Scene ${clip.source_scene}`;
       setActiveClipIndicators(id);
 
-      video.poster = `./assets/motion/${clip.poster}`;
-      videoURL = URL.createObjectURL(videoBlob);
-      await new Promise((resolve, reject) => {
-        video.onloadeddata = resolve;
-        video.onerror = () => reject(new Error('Reference thermal video could not be decoded.'));
-        video.src = videoURL;
-        video.load();
-      });
+      let decoded = false;
+      let lastVideoErr = null;
+      for (let i = 0; i < videoCandidates.length; i += 1) {
+        if (token !== requestSeq) return;
+        try {
+          const blob = i === 0
+            ? (primaryResult && primaryResult.__error ? (() => { throw primaryResult.__error; })() : primaryResult)
+            : await fetchVideoBlob(videoCandidates[i]);
+          if (token !== requestSeq) return;
+          const kept = await decodeVideoBlob(blob, clip.poster, token);
+          if (!kept) return;
+          decoded = true;
+          break;
+        } catch (err) {
+          lastVideoErr = err;
+        }
+      }
+      if (!decoded) {
+        throw lastVideoErr || new Error('Reference thermal video could not be decoded.');
+      }
       if (token !== requestSeq) return;
 
       ready = true;
@@ -544,6 +604,7 @@
       }
     } catch (err) {
       if (token !== requestSeq) return;
+      activeLoadId = null;
       showError(err?.message || 'Unable to load dynamic 4D sequence.');
     }
   }
@@ -575,7 +636,7 @@
       pendingClipId = id;
       setActiveClipIndicators(id);
       await start();
-      if (manifest && activeLoadId !== id) {
+      if (manifest && (activeLoadId !== id || (errorEl && !errorEl.hidden))) {
         void loadDemo(id);
       }
     });

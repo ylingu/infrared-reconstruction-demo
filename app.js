@@ -588,7 +588,7 @@ class MultiMethodRenderComparison {
 
       btn.append(img, title, sub);
       btn.addEventListener('click', () => {
-        if (idx === this.caseIndex) return;
+        if (idx === this.caseIndex && (!this.errorEl || this.errorEl.hidden)) return;
         this.caseIndex = idx;
         void this.update();
       });
@@ -604,7 +604,7 @@ class MultiMethodRenderComparison {
       btn.textContent = m.label;
       btn.setAttribute('aria-pressed', String(m.key === this.method));
       btn.addEventListener('click', () => {
-        if (m.key === this.method) return;
+        if (m.key === this.method && (!this.errorEl || this.errorEl.hidden)) return;
         this.method = m.key;
         void this.update();
       });
@@ -655,7 +655,7 @@ class MultiMethodRenderComparison {
 
       btn.append(nameSpan, valSpan);
       btn.addEventListener('click', () => {
-        if (m.key === this.method) return;
+        if (m.key === this.method && (!this.errorEl || this.errorEl.hidden)) return;
         this.method = m.key;
         void this.update();
       });

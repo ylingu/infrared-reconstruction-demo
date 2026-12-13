@@ -42,6 +42,7 @@
   let startPromise = null;
   let activeFilter = 'featured';
   let activeScene = '17';
+  let activeLoadScene = null;
   let loadedScene = null;
   let detailMode = true;
   let colorMode = 1; // 1 = model color, 0 = target reference color
@@ -445,6 +446,8 @@
   async function loadScene(sceneKey) {
     if (!manifest || !manifest.scenes[sceneKey]) return;
     activeScene = sceneKey;
+    activeLoadScene = sceneKey;
+    loadedScene = null;
     const token = ++requestSeq;
     clearError();
     if (statusEl) statusEl.textContent = 'Loading four matched 3D point clouds…';
@@ -527,6 +530,8 @@
       resetView();
     } catch (err) {
       if (token !== requestSeq) return;
+      activeLoadScene = null;
+      loadedScene = null;
       showError(err?.message || 'Failed to load 3D point-cloud data.');
     }
   }
@@ -569,7 +574,9 @@
       btn.addEventListener('click', async () => {
         activeScene = key;
         await start();
-        if (manifest && loadedScene !== key) void loadScene(key);
+        if (manifest && (activeLoadScene !== key || (errorEl && !errorEl.hidden))) {
+          void loadScene(key);
+        }
       });
       scenesContainer.append(btn);
     });
@@ -587,7 +594,7 @@
       activeScene = visibleKeys[0];
     }
     renderSceneThumbnails();
-    if (needsSwitch || loadedScene !== activeScene) {
+    if (needsSwitch || activeLoadScene !== activeScene || (errorEl && !errorEl.hidden)) {
       void loadScene(activeScene);
     }
   }
