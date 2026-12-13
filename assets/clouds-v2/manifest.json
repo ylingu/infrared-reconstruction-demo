@@ -1339,42 +1339,42 @@
       "demo": 1,
       "reference": "dynamic2-reference.webp",
       "saved_scene": 2,
-      "source_images": "/data1/lijunbo/dtgt/data/Dynamic_LTR/scene13/images"
+      "source_images": "[local source path omitted for anonymous review]"
     },
     "dynamic9": {
       "dataset": "Dynamic-LTR",
       "demo": 2,
       "reference": "dynamic9-reference.webp",
       "saved_scene": 9,
-      "source_images": "/data1/lijunbo/dtgt/data/Dynamic_LTR/scene26/images"
+      "source_images": "[local source path omitted for anonymous review]"
     },
     "dynamic6": {
       "dataset": "Dynamic-LTR",
       "demo": 3,
       "reference": "dynamic6-reference.webp",
       "saved_scene": 6,
-      "source_images": "/data1/lijunbo/dtgt/data/Dynamic_LTR/scene22/images"
+      "source_images": "[local source path omitted for anonymous review]"
     },
     "flir8": {
       "dataset": "FLIR-ADAS",
       "demo": 1,
       "reference": "flir8-reference.webp",
       "saved_scene": 8,
-      "source_images": "/data1/lijunbo/dtgt/data/FLIR_ADAS_test20/scene08/images"
+      "source_images": "[local source path omitted for anonymous review]"
     },
     "flir11": {
       "dataset": "FLIR-ADAS",
       "demo": 2,
       "reference": "flir11-reference.webp",
       "saved_scene": 11,
-      "source_images": "/data1/lijunbo/dtgt/data/FLIR_ADAS_test20/scene11/images"
+      "source_images": "[local source path omitted for anonymous review]"
     },
     "flir17": {
       "dataset": "FLIR-ADAS",
       "demo": 3,
       "reference": "flir17-reference.webp",
       "saved_scene": 17,
-      "source_images": "/data1/lijunbo/dtgt/data/FLIR_ADAS_test20/scene17/images"
+      "source_images": "[local source path omitted for anonymous review]"
     }
   },
   "protocol_by_dataset": {

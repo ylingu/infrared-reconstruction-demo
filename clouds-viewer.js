@@ -2,14 +2,13 @@
 
 (() => {
   const root = document.querySelector('#clouds-viewer');
+  const section = document.querySelector('#clouds');
   if (!root) return;
 
   const statusEl = document.querySelector('#cloud-status');
   const errorEl = document.querySelector('#cloud-error');
-  const scenesContainer = document.querySelector('#cloud-scenes');
-  const filterButtons = Array.from(document.querySelectorAll('[data-cloud-filter]'));
+  const sceneButtons = Array.from(document.querySelectorAll('[data-cloud-scene]'));
   const viewModeButtons = Array.from(document.querySelectorAll('[data-cloud-view]'));
-  const colorModeButtons = Array.from(document.querySelectorAll('[data-cloud-color]'));
   const sizeInput = document.querySelector('#cloud-size');
   const sizeOutput = document.querySelector('#cloud-size-value');
   const resetBtn = document.querySelector('#cloud-reset');
@@ -19,42 +18,37 @@
   const metaTargetEl = document.querySelector('#cloud-meta-target');
   const metaPointsEl = document.querySelector('#cloud-meta-points');
 
+  // Aligned strictly with collaborator UI: 5 selected scenes × 4 compared methods
   const METHODS = ['anysplat', 'nopo4d', 'dggt', 'dtgt'];
-  const FEATURED_KEYS = ['17', '22', '12', 'dynamic6', 'flir11'];
-  const SCENE_ORDER = ['17', '22', '12', 'dynamic6', 'flir11', 'dynamic2', 'dynamic9', 'flir8', 'flir17'];
   const SCENE_META = {
-    '17': { dataset: 'DUT-VTUAV', displayDataset: 'DUT-VTUAV', shortLabel: 'DUT · Scene 17', fullLabel: 'DUT-VTUAV · Scene 17' },
-    '22': { dataset: 'DUT-VTUAV', displayDataset: 'DUT-VTUAV', shortLabel: 'DUT · Scene 22', fullLabel: 'DUT-VTUAV · Scene 22' },
-    '12': { dataset: 'DUT-VTUAV', displayDataset: 'DUT-VTUAV', shortLabel: 'DUT · Scene 12', fullLabel: 'DUT-VTUAV · Scene 12' },
-    dynamic6: { dataset: 'Dynamic-LTR', displayDataset: 'Dynamic_LTR', shortLabel: 'LTR · Scene 22', fullLabel: 'Dynamic_LTR · Scene 22' },
-    flir11: { dataset: 'FLIR-ADAS', displayDataset: 'FLIR_ADAS', shortLabel: 'FLIR · Scene 11', fullLabel: 'FLIR_ADAS · Scene 11' },
-    dynamic2: { dataset: 'Dynamic-LTR', displayDataset: 'Dynamic_LTR', shortLabel: 'LTR · Scene 13', fullLabel: 'Dynamic_LTR · Scene 13' },
-    dynamic9: { dataset: 'Dynamic-LTR', displayDataset: 'Dynamic_LTR', shortLabel: 'LTR · Scene 26', fullLabel: 'Dynamic_LTR · Scene 26' },
-    flir8: { dataset: 'FLIR-ADAS', displayDataset: 'FLIR_ADAS', shortLabel: 'FLIR · Scene 08', fullLabel: 'FLIR_ADAS · Scene 08' },
-    flir17: { dataset: 'FLIR-ADAS', displayDataset: 'FLIR_ADAS', shortLabel: 'FLIR · Scene 17', fullLabel: 'FLIR_ADAS · Scene 17' },
+    '17': { demo: 'demo_1', displayDataset: 'DUT-VTUAV', fullLabel: 'demo_1 · DUT-VTUAV Scene 17' },
+    '22': { demo: 'demo_2', displayDataset: 'DUT-VTUAV', fullLabel: 'demo_2 · DUT-VTUAV Scene 22' },
+    '12': { demo: 'demo_3', displayDataset: 'DUT-VTUAV', fullLabel: 'demo_3 · DUT-VTUAV Scene 12' },
+    dynamic6: { demo: 'demo_4', displayDataset: 'Dynamic_LTR', fullLabel: 'demo_4 · Dynamic_LTR Scene 22' },
+    flir11: { demo: 'demo_5', displayDataset: 'FLIR_ADAS', fullLabel: 'demo_5 · FLIR_ADAS Scene 11' },
   };
 
-  const MAX_CACHE_SCENES = 4;
+  const MAX_CACHE_SCENES = 5;
   const cacheOrder = [];
   const sceneCache = new Map();
 
   let manifest = null;
   let startPromise = null;
-  let activeFilter = 'featured';
   let activeScene = '17';
   let activeLoadScene = null;
   let loadedScene = null;
   let detailMode = true;
-  let colorMode = 1; // 1 = model color, 0 = target reference color
   let yaw = 0;
   let pitch = 0;
   let zoom = 2.6;
   let pan = [0, 0];
   let requestSeq = 0;
+  let renderSkipped = false;
 
   const views = [];
   const referenceImg = new Image();
   referenceImg.onload = () => drawReference();
+  referenceImg.src = './assets/clouds-v2/scene17-reference.webp';
 
   const VERTEX_SHADER = `
     attribute vec3 position;
@@ -119,6 +113,7 @@
   }
 
   function showError(message) {
+    root.dataset.loading = 'false';
     if (statusEl) statusEl.textContent = '';
     if (errorEl) {
       errorEl.textContent = message;
@@ -301,7 +296,7 @@
   }
 
   function drawReference() {
-    if (!refCanvas) return;
+    if (!refCanvas || renderSkipped) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(1, Math.round(refCanvas.clientWidth * dpr));
     const h = Math.max(1, Math.round(refCanvas.clientHeight * dpr));
@@ -313,24 +308,24 @@
     if (!ctx) return;
     ctx.fillStyle = '#0D1720';
     ctx.fillRect(0, 0, w, h);
-    if (!referenceImg.complete || !referenceImg.naturalWidth || !manifest) return;
+    if (!referenceImg.complete || !referenceImg.naturalWidth) return;
 
     const iw = referenceImg.naturalWidth;
     const ih = referenceImg.naturalHeight;
-    const scale = Math.min(w / iw, h / ih) * (detailMode ? 2.6 : 0.92);
     const refKey = loadedScene || activeScene;
+    const region = manifest?.detail_regions?.[refKey] || null;
+    const scale = Math.min(w / iw, h / ih) * (detailMode && region ? 2.6 : 0.92);
     let cx = iw / 2;
     let cy = ih / 2;
-    if (detailMode && manifest.detail_regions?.[refKey]) {
-      const [x, y, rw, rh] = manifest.detail_regions[refKey];
+    if (detailMode && region) {
+      const [x, y, rw, rh] = region;
       cx = x + rw / 2;
       cy = y + rh / 2;
     }
     ctx.drawImage(referenceImg, w / 2 - cx * scale, h / 2 - cy * scale, iw * scale, ih * scale);
 
-    // Draw subtle detail ROI box in full-scene mode so reader can see where Detail ROI focuses
-    if (!detailMode && manifest.detail_regions?.[refKey]) {
-      const [x, y, rw, rh] = manifest.detail_regions[refKey];
+    if (!detailMode && region) {
+      const [x, y, rw, rh] = region;
       const rx = w / 2 - cx * scale + x * scale;
       const ry = h / 2 - cy * scale + y * scale;
       ctx.strokeStyle = '#FF9E57';
@@ -340,6 +335,7 @@
   }
 
   function drawAll() {
+    if (renderSkipped) return;
     drawReference();
     const sizeScale = Number(sizeInput?.value || 2);
     for (const v of views) {
@@ -400,7 +396,8 @@
       const sourcePixelScale = Math.min(w / sourceWidth, h / sourceHeight);
       const pointDiameter = Math.max(2, Math.ceil(1 + Math.SQRT2 * sizeScale * sourcePixelScale * zoom));
       gl.uniform1f(u.pointSize, pointDiameter);
-      gl.uniform1f(u.colorMode, colorMode);
+      // Always display authentic pre-refinement model colors (aligned with collaborator clouds.js)
+      gl.uniform1f(u.colorMode, 1);
 
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (v.count > 0) gl.drawArrays(gl.POINTS, 0, v.count);
@@ -452,8 +449,9 @@
     clearError();
     if (statusEl) statusEl.textContent = 'Loading four matched 3D point clouds…';
     root.dataset.ready = 'false';
+    root.dataset.loading = 'true';
 
-    scenesContainer?.querySelectorAll('[data-cloud-scene]').forEach((btn) => {
+    sceneButtons.forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.cloudScene === sceneKey));
     });
 
@@ -497,7 +495,6 @@
       });
 
       const meta = SCENE_META[sceneKey] || {
-        dataset: manifest.cases[sceneKey].dataset,
         displayDataset: manifest.cases[sceneKey].dataset,
         fullLabel: sceneKey,
       };
@@ -515,10 +512,6 @@
           : `${minCount.toLocaleString()}–${maxCount.toLocaleString()}`;
       }
 
-      scenesContainer?.querySelectorAll('[data-cloud-scene]').forEach((btn) => {
-        btn.setAttribute('aria-pressed', String(btn.dataset.cloudScene === sceneKey));
-      });
-
       referenceImg.src = `./assets/clouds-v2/${manifest.cases[sceneKey].reference}`;
       if (refCanvas) {
         refCanvas.setAttribute('aria-label', `Fixed reference image for ${meta.fullLabel}, frame ${targetFrame}`);
@@ -526,6 +519,7 @@
 
       if (statusEl) statusEl.textContent = '';
       root.dataset.ready = 'true';
+      root.dataset.loading = 'false';
       root.dataset.scene = sceneKey;
       resetView();
     } catch (err) {
@@ -533,69 +527,6 @@
       activeLoadScene = null;
       loadedScene = null;
       showError(err?.message || 'Failed to load 3D point-cloud data.');
-    }
-  }
-
-  function getFilteredKeys(filter) {
-    if (filter === 'featured') return FEATURED_KEYS;
-    if (filter === 'all') return SCENE_ORDER;
-    return SCENE_ORDER.filter((key) => SCENE_META[key]?.dataset === filter);
-  }
-
-  function renderSceneThumbnails() {
-    if (!scenesContainer || !manifest) return;
-    const keys = getFilteredKeys(activeFilter);
-    scenesContainer.replaceChildren();
-
-    keys.forEach((key) => {
-      const info = manifest.cases[key];
-      const meta = SCENE_META[key];
-      const frame = String(manifest.target_frames[key]).padStart(2, '0');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'thumb-btn';
-      btn.dataset.cloudScene = key;
-      btn.setAttribute('aria-pressed', String(key === activeScene));
-
-      const img = document.createElement('img');
-      img.src = `./assets/clouds-v2/${info.reference}`;
-      img.alt = '';
-      img.loading = 'lazy';
-
-      const title = document.createElement('span');
-      title.className = 'thumb-title';
-      title.textContent = meta.shortLabel;
-
-      const sub = document.createElement('span');
-      sub.className = 'thumb-meta';
-      sub.textContent = `Frame ${frame}`;
-
-      btn.append(img, title, sub);
-      btn.addEventListener('click', async () => {
-        activeScene = key;
-        await start();
-        if (manifest && (activeLoadScene !== key || (errorEl && !errorEl.hidden))) {
-          void loadScene(key);
-        }
-      });
-      scenesContainer.append(btn);
-    });
-  }
-
-  function setFilter(filter) {
-    activeFilter = filter;
-    filterButtons.forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.cloudFilter === filter));
-    });
-    if (!manifest) return;
-    const visibleKeys = getFilteredKeys(filter);
-    const needsSwitch = !visibleKeys.includes(activeScene) && visibleKeys.length > 0;
-    if (needsSwitch) {
-      activeScene = visibleKeys[0];
-    }
-    renderSceneThumbnails();
-    if (needsSwitch || activeLoadScene !== activeScene || (errorEl && !errorEl.hidden)) {
-      void loadScene(activeScene);
     }
   }
 
@@ -612,11 +543,6 @@
         const res = await fetch('./assets/clouds-v2/manifest.json');
         if (!res.ok) throw new Error('Point-cloud manifest is unavailable.');
         manifest = await res.json();
-        const visibleKeys = getFilteredKeys(activeFilter);
-        if (!visibleKeys.includes(activeScene) && visibleKeys.length > 0) {
-          activeScene = visibleKeys[0];
-        }
-        renderSceneThumbnails();
         await loadScene(activeScene);
       } catch (err) {
         showError(err?.message || 'Unable to initialize 3D point-cloud viewer.');
@@ -625,15 +551,16 @@
     return startPromise;
   }
 
-  filterButtons.forEach((btn) => {
+  sceneButtons.forEach((btn) => {
     btn.addEventListener('click', async () => {
-      const filter = btn.dataset.cloudFilter;
-      activeFilter = filter;
-      filterButtons.forEach((sib) => {
-        sib.setAttribute('aria-pressed', String(sib === btn));
-      });
+      const key = btn.dataset.cloudScene;
+      if (!key || !SCENE_META[key]) return;
+      activeScene = key;
+      sceneButtons.forEach((sib) => sib.setAttribute('aria-pressed', String(sib === btn)));
       await start();
-      setFilter(filter);
+      if (manifest && (activeLoadScene !== key || (errorEl && !errorEl.hidden))) {
+        void loadScene(key);
+      }
     });
   });
 
@@ -647,16 +574,6 @@
     });
   });
 
-  colorModeButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      colorMode = btn.dataset.cloudColor === 'model' ? 1 : 0;
-      colorModeButtons.forEach((sib) => {
-        sib.setAttribute('aria-pressed', String(sib === btn));
-      });
-      drawAll();
-    });
-  });
-
   sizeInput?.addEventListener('input', () => {
     updateSliderVisual(sizeInput);
     drawAll();
@@ -667,14 +584,26 @@
   updateSliderVisual(sizeInput);
   new ResizeObserver(() => drawAll()).observe(root);
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        void start();
-        observer.disconnect();
-      }
-    },
-    { rootMargin: '350px' },
-  );
-  observer.observe(root);
+  section?.addEventListener('contentvisibilityautostatechange', (event) => {
+    renderSkipped = Boolean(event.skipped);
+    if (!renderSkipped) {
+      if (!startPromise) void start();
+      else drawAll();
+    }
+  });
+
+  if (window.location.protocol === 'file:') {
+    void start();
+  } else {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          void start();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '350px' },
+    );
+    observer.observe(root);
+  }
 })();

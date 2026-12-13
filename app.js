@@ -1,46 +1,11 @@
 'use strict';
 
 const formatFrame = (frame) => String(frame).padStart(2, '0');
-const seekPosition = (slider, position) => Math.max(0, Math.min(Number(slider.max) - 0.001, position));
-
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-let isReducedMotion = reducedMotionQuery.matches;
 
-function setSliderProgress(slider) {
-  if (!slider) return;
-  const min = Number(slider.min || 0);
-  const max = Number(slider.max || 1);
-  const val = Number.isFinite(slider.valueAsNumber) ? slider.valueAsNumber : min;
-  const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
-  slider.style.setProperty('--progress', `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
-}
-
-function bindSeek(slider, seek) {
-  if (!slider) return;
-  slider.addEventListener('input', () => {
-    setSliderProgress(slider);
-    seek(seekPosition(slider, slider.valueAsNumber));
-  });
-  slider.addEventListener('keydown', (event) => {
-    const directions = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
-    const direction = directions[event.key];
-    if (!direction) return;
-    event.preventDefault();
-    seek(seekPosition(slider, Math.floor(slider.valueAsNumber) + direction));
-  });
-}
-
-function showPlaying(button, playing) {
-  if (!button) return;
-  button.dataset.playing = String(playing);
-  const label = button.querySelector('[data-play-label]');
-  if (label) label.textContent = playing ? 'Pause' : 'Play';
-}
-
-function isVideoSeekable(video) {
-  return video.seekable.length > 0 && video.seekable.end(video.seekable.length - 1) > 0.01;
-}
-
+/* ============================================================
+   Split-Wipe Curtain Controller
+   ============================================================ */
 function bindSplitWipe(stage, handle, initialPct = 50) {
   if (!stage || !handle) return null;
   let wipePercent = initialPct;
@@ -105,6 +70,9 @@ function bindSplitWipe(stage, handle, initialPct = 50) {
   return { setWipePercent };
 }
 
+/* ============================================================
+   Accessible Searchable Tabs (hidden="until-found" + beforematch)
+   ============================================================ */
 function initTabGroup(tabSelector, panelSelector, dataTabAttr, dataPanelAttr, onActivate = () => {}) {
   const tabs = Array.from(document.querySelectorAll(tabSelector));
   const panels = Array.from(document.querySelectorAll(panelSelector));
@@ -118,7 +86,16 @@ function initTabGroup(tabSelector, panelSelector, dataTabAttr, dataPanelAttr, on
       tab.tabIndex = selected ? 0 : -1;
     }
     for (const panel of panels) {
-      panel.hidden = panel.dataset[dataPanelAttr] !== key;
+      const isMatch = panel.dataset[dataPanelAttr] === key;
+      if (isMatch) {
+        panel.removeAttribute('hidden');
+      } else {
+        // Browsers without hidden="until-found" automatically fall back to boolean hidden
+        panel.hidden = 'until-found';
+      }
+    }
+    if (typeof targetTab.scrollIntoView === 'function') {
+      targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
     if (focusTab) targetTab.focus();
     onActivate(key);
@@ -138,283 +115,58 @@ function initTabGroup(tabSelector, panelSelector, dataTabAttr, dataPanelAttr, on
     });
   });
 
+  // Sync active tab when browser Find-in-Page matches text inside a hidden="until-found" panel
+  panels.forEach((panel) => {
+    panel.addEventListener('beforematch', () => {
+      const key = panel.dataset[dataPanelAttr];
+      const matchTab = tabs.find((t) => t.dataset[dataTabAttr] === key);
+      if (matchTab) activate(matchTab, false);
+    });
+  });
+
   return { activate };
 }
 
 /* ============================================================
-   Synchronized HTML5 Video Playback Group (Masks + Scene 17)
+   Authentic 256-Entry Matplotlib Magma LUT for Live Error Maps
    ============================================================ */
-class PlaybackGroup {
-  constructor(controls, videos, error, onFrame = () => {}, options = {}) {
-    if (!controls || !videos || videos.length === 0) return;
-    this.master = videos[0];
-    this.followers = videos.slice(1);
-    this.videos = videos;
-    this.frameRate = Number(controls.dataset.frameRate || 5);
-    this.slider = controls.querySelector('[data-seek]');
-    this.frameCount = Number(this.slider.max);
-    this.button = controls.querySelector('[data-play]');
-    this.stepButtons = Array.from(controls.querySelectorAll('[data-step]'));
-    this.position = controls.querySelector('[data-position]');
-    this.error = error;
-    this.onFrame = onFrame;
-    this.displayedFrame = -1;
-    this.progressAnimation = null;
-    this.frameCallbackId = null;
-    this.timeupdateAttached = false;
-    this.pendingSeekTime = null;
-    this.deferAutoplay = Boolean(options.deferAutoplay);
-    this.isTabActive = typeof options.isTabActive === 'function' ? options.isTabActive : () => true;
-    this.userPaused = isReducedMotion || this.deferAutoplay;
-    this.visible = !options.observeVisibility;
-    this.shouldPlay = !this.userPaused && this.visible && this.isTabActive() && !document.hidden && Boolean(this.master.autoplay);
+const MAGMA_STOPS = [
+  [0.0, 0, 0, 4],
+  [0.14, 28, 16, 68],
+  [0.29, 79, 18, 123],
+  [0.43, 129, 37, 129],
+  [0.57, 181, 54, 122],
+  [0.71, 229, 80, 100],
+  [0.86, 251, 135, 97],
+  [0.95, 254, 194, 135],
+  [1.0, 252, 253, 191],
+];
 
-    this.trackProgress = () => {
-      this.updateProgress();
-      this.progressAnimation = this.master.paused ? null : requestAnimationFrame(this.trackProgress);
-    };
-
-    this.button.addEventListener('click', () => this.togglePlayback());
-    for (const stepButton of this.stepButtons) {
-      stepButton.addEventListener('click', () => {
-        this.stepBy(Number(stepButton.dataset.step));
-      });
-    }
-
-    bindSeek(this.slider, (position) => this.seek(position));
-    this.master.addEventListener('seeked', () => this.updateTime());
-    this.master.addEventListener('play', () => this.setPlaying(true));
-    this.master.addEventListener('pause', () => this.setPlaying(false));
-    this.master.addEventListener('ended', () => this.pause());
-
-    for (const video of this.videos) {
-      video.addEventListener('error', () => this.fail());
-      if (video.error) this.fail();
-      if (window.location.protocol !== 'file:') {
-        video.addEventListener('loadedmetadata', () => {
-          void this.ensureSeekable(video);
-        });
-        if (video.readyState >= 1) {
-          void this.ensureSeekable(video);
-        }
+const MAGMA_LUT = (() => {
+  const lut = new Uint8Array(256 * 3);
+  for (let i = 0; i < 256; i += 1) {
+    const t = i / 255;
+    let s0 = MAGMA_STOPS[0];
+    let s1 = MAGMA_STOPS[MAGMA_STOPS.length - 1];
+    for (let k = 0; k < MAGMA_STOPS.length - 1; k += 1) {
+      if (t >= MAGMA_STOPS[k][0] && t <= MAGMA_STOPS[k + 1][0]) {
+        s0 = MAGMA_STOPS[k];
+        s1 = MAGMA_STOPS[k + 1];
+        break;
       }
     }
-
-    this.watchFrames();
-    this.updateTime();
-
-    if (isReducedMotion || this.deferAutoplay || !this.visible) {
-      this.shouldPlay = false;
-      for (const video of this.videos) {
-        video.autoplay = false;
-        video.pause();
-      }
-      this.seek(0);
-      this.setPlaying(false);
-    } else {
-      this.setPlaying(!this.master.paused);
-      if (this.master.autoplay && !this.button.disabled) {
-        void this.play();
-      }
-    }
-
-    if (options.observeVisibility && typeof IntersectionObserver === 'function') {
-      const targetEl = options.observeTarget || controls;
-      new IntersectionObserver(
-        (entries) => {
-          this.setVisible(entries.some((e) => e.isIntersecting));
-        },
-        { threshold: 0.05 },
-      ).observe(targetEl);
-    }
+    const span = Math.max(1e-6, s1[0] - s0[0]);
+    const u = (t - s0[0]) / span;
+    lut[i * 3] = Math.round(s0[1] + (s1[1] - s0[1]) * u);
+    lut[i * 3 + 1] = Math.round(s0[2] + (s1[2] - s0[2]) * u);
+    lut[i * 3 + 2] = Math.round(s0[3] + (s1[3] - s0[3]) * u);
   }
-
-  setVisible(isVisible) {
-    this.visible = isVisible;
-    if (!isVisible || document.hidden || !this.isTabActive()) {
-      this.suspend();
-    } else if (!this.userPaused && !isReducedMotion && !this.button.disabled) {
-      void this.play();
-    }
-  }
-
-  suspend() {
-    this.shouldPlay = false;
-    for (const video of this.videos) video.pause();
-    this.setPlaying(false);
-  }
-
-  async ensureSeekable(video) {
-    if (window.location.protocol === 'file:') return;
-    if (video.dataset.blobHydrated || isVideoSeekable(video)) return;
-    const sourceUrl = video.currentSrc || video.src;
-    if (!sourceUrl || sourceUrl.startsWith('blob:')) return;
-
-    video.dataset.blobHydrated = 'pending';
-    try {
-      const response = await fetch(sourceUrl);
-      if (!response.ok) {
-        delete video.dataset.blobHydrated;
-        return;
-      }
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const targetTime = this.pendingSeekTime !== null ? this.pendingSeekTime : this.master.currentTime;
-
-      video.dataset.blobHydrated = 'done';
-      video.addEventListener('loadedmetadata', () => {
-        const applyTime = this.pendingSeekTime !== null
-          ? this.pendingSeekTime
-          : (video === this.master ? targetTime : this.master.currentTime);
-        if (Number.isFinite(applyTime)) {
-          video.currentTime = Math.max(0, Math.min(applyTime, video.duration || applyTime));
-        }
-        if (video === this.master) {
-          this.pendingSeekTime = null;
-          this.watchFrames();
-        }
-        if (this.shouldPlay && !isReducedMotion) {
-          void video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
-      }, { once: true });
-
-      video.src = blobUrl;
-    } catch {
-      delete video.dataset.blobHydrated;
-    }
-  }
-
-  watchFrames() {
-    if (!this.master.requestVideoFrameCallback) {
-      if (!this.timeupdateAttached) {
-        this.timeupdateAttached = true;
-        this.master.addEventListener('timeupdate', () => this.updateTime());
-      }
-      return;
-    }
-    if (this.frameCallbackId !== null && this.master.cancelVideoFrameCallback) {
-      this.master.cancelVideoFrameCallback(this.frameCallbackId);
-      this.frameCallbackId = null;
-    }
-    const onVideoFrame = (_, { mediaTime }) => {
-      this.updateTime(mediaTime);
-      this.frameCallbackId = this.master.requestVideoFrameCallback(onVideoFrame);
-    };
-    this.frameCallbackId = this.master.requestVideoFrameCallback(onVideoFrame);
-  }
-
-  setPlaying(playing) {
-    showPlaying(this.button, playing);
-    if (playing) {
-      if (this.progressAnimation === null) this.trackProgress();
-      return;
-    }
-    cancelAnimationFrame(this.progressAnimation);
-    this.progressAnimation = null;
-    this.updateProgress();
-  }
-
-  pause(manual = true) {
-    if (manual) this.userPaused = true;
-    this.shouldPlay = false;
-    for (const video of this.videos) video.pause();
-    this.setPlaying(false);
-  }
-
-  togglePlayback() {
-    if (!this.master.paused) {
-      this.pause(true);
-      return;
-    }
-    this.userPaused = false;
-    if (this.master.ended) this.seek(0);
-    void this.play();
-  }
-
-  stepBy(delta) {
-    this.pause(true);
-    const current = this.displayedFrame >= 0 ? this.displayedFrame : Math.floor(this.slider.valueAsNumber);
-    const next = (current + delta + this.frameCount) % this.frameCount;
-    this.seek(seekPosition(this.slider, next + 0.05));
-  }
-
-  async play() {
-    if (!this.visible || !this.isTabActive() || document.hidden) return;
-    this.shouldPlay = true;
-    try {
-      await Promise.all(this.videos.map((video) => video.play()));
-    } catch (error) {
-      if (error.name === 'AbortError') return;
-      if (error.name === 'NotAllowedError') {
-        this.pause();
-        return;
-      }
-      this.fail();
-    }
-  }
-
-  seek(position) {
-    const clamped = seekPosition(this.slider, position);
-    const time = clamped / this.frameRate;
-    if (window.location.protocol !== 'file:' && !isVideoSeekable(this.master)) {
-      this.pendingSeekTime = time;
-    } else {
-      this.pendingSeekTime = null;
-      for (const video of this.videos) {
-        if (video.readyState > 0) {
-          video.currentTime = Math.min(time, video.duration || time);
-        } else {
-          video.currentTime = time;
-        }
-      }
-    }
-    this.slider.valueAsNumber = clamped;
-    setSliderProgress(this.slider);
-    this.updateFrame(Math.min(this.frameCount - 1, Math.floor(clamped)));
-  }
-
-  updateProgress() {
-    if (this.pendingSeekTime !== null) return;
-    if (window.location.protocol !== 'file:' && this.master.paused && !isVideoSeekable(this.master)) return;
-    this.slider.valueAsNumber = Math.min(this.frameCount, this.master.currentTime * this.frameRate);
-    setSliderProgress(this.slider);
-  }
-
-  updateTime(mediaTime = this.master.currentTime) {
-    if (this.pendingSeekTime !== null) return;
-    if (window.location.protocol !== 'file:' && this.master.paused && !isVideoSeekable(this.master)) return;
-    const time = this.master.currentTime;
-    const maxDrift = 0.5 / this.frameRate;
-    for (const video of this.followers) {
-      if (video.readyState > 0 && !video.seeking && Math.abs(video.currentTime - time) > maxDrift) {
-        video.currentTime = Math.min(time, video.duration);
-      }
-    }
-    const frame = Math.min(this.frameCount - 1, Math.floor(mediaTime * this.frameRate + 0.02));
-    this.updateFrame(frame);
-  }
-
-  updateFrame(frame) {
-    if (frame === this.displayedFrame) return;
-    this.displayedFrame = frame;
-    this.slider.setAttribute('aria-valuetext', `Frame ${formatFrame(frame)} of ${formatFrame(this.frameCount - 1)}`);
-    this.position.value = `${formatFrame(frame)} / ${formatFrame(this.frameCount - 1)}`;
-    this.onFrame(frame);
-  }
-
-  fail() {
-    this.pause();
-    this.button.disabled = true;
-    this.slider.disabled = true;
-    for (const stepButton of this.stepButtons) stepButton.disabled = true;
-    if (this.error) this.error.hidden = false;
-  }
-}
+  return lut;
+})();
 
 /* ============================================================
-   Section 5A: Held-Out Multi-Method Wipe (5 Cases × 6 Methods)
+   Section 4: Novel-View Synthesis (5 Collaborator Cases × 6 Methods)
+   Split Wipe + Live Magma Absolute Error Map (|Pred - GT|)
    ============================================================ */
 const RENDER_FALLBACK_CASES = [
   {
@@ -499,6 +251,7 @@ const RENDER_FALLBACK_CASES = [
   },
 ];
 
+// Aligned strictly with collaborator render-comparison.js methods
 const RENDER_METHODS = [
   { key: 'DTGT', label: 'DTGT (Ours)', role: 'Ours' },
   { key: 'PhysIR', label: 'PhysIR-Splat', role: 'Baseline' },
@@ -515,10 +268,22 @@ class MultiMethodRenderComparison {
 
     this.caseStrip = document.querySelector('#render-case-strip');
     this.methodStrip = document.querySelector('#render-method-strip');
+    this.layoutEl = document.querySelector('#render-wipe-layout');
+    this.modeButtons = Array.from(document.querySelectorAll('[data-render-mode]'));
+    this.modeWipeEl = document.querySelector('#render-mode-wipe');
+    this.modeErrorEl = document.querySelector('#render-mode-error');
     this.stage = document.querySelector('#render-wipe-stage');
     this.handle = document.querySelector('#render-wipe-handle');
     this.gtImg = document.querySelector('#render-gt-img');
     this.predImg = document.querySelector('#render-pred-img');
+    this.errGtImg = document.querySelector('#render-err-gt');
+    this.errPredImg = document.querySelector('#render-err-pred');
+    this.errPredCard = document.querySelector('#render-err-pred-card');
+    this.errPredTitle = document.querySelector('#render-err-pred-title');
+    this.errPredRole = document.querySelector('#render-err-pred-role');
+    this.errCanvas = document.querySelector('#render-error-canvas');
+    this.errMaeReadout = document.querySelector('#render-mae-readout');
+    this.errNote = document.querySelector('#render-error-note');
     this.rightBadge = document.querySelector('#render-right-badge');
     this.caseLabel = document.querySelector('#render-case-label');
     this.psnrList = document.querySelector('#render-psnr-list');
@@ -529,14 +294,37 @@ class MultiMethodRenderComparison {
     this.cases = RENDER_FALLBACK_CASES;
     this.caseIndex = 0;
     this.method = 'DTGT';
+    this.viewMode = 'wipe';
     this.reqSeq = 0;
     this.imageCache = new Map();
+    this.scratchA = document.createElement('canvas');
+    this.scratchB = document.createElement('canvas');
+    this.lastLoadedPair = null;
 
     bindSplitWipe(this.stage, this.handle, 50);
+
+    this.modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.renderMode;
+        if (nextMode === this.viewMode) return;
+        this.viewMode = nextMode;
+        if (this.layoutEl) this.layoutEl.dataset.mode = nextMode;
+        this.modeButtons.forEach((s) => s.setAttribute('aria-pressed', String(s === btn)));
+        if (this.modeWipeEl) this.modeWipeEl.hidden = nextMode !== 'wipe';
+        if (this.modeErrorEl) this.modeErrorEl.hidden = nextMode !== 'error';
+        if (nextMode === 'error' && this.lastLoadedPair) {
+          this.renderErrorMap(this.lastLoadedPair.gt, this.lastLoadedPair.pred);
+        }
+      });
+    });
+
+    // Populate selectors immediately from embedded fallback metadata so controls are ready without layout flash
+    this.renderSelectors();
     void this.init();
   }
 
   async init() {
+    let manifestUpdated = false;
     if (window.location.protocol !== 'file:') {
       try {
         const res = await fetch('./assets/render-comparison/manifest.json');
@@ -544,6 +332,7 @@ class MultiMethodRenderComparison {
           const data = await res.json();
           if (Array.isArray(data.cases) && data.cases.length > 0) {
             this.cases = data.cases;
+            manifestUpdated = true;
           }
         }
       } catch {
@@ -551,14 +340,14 @@ class MultiMethodRenderComparison {
       }
     }
 
-    this.renderSelectors();
+    if (manifestUpdated) this.renderSelectors();
     await this.update();
   }
 
-  formatSceneName(c) {
+  formatSceneName(c, idx) {
     const raw = String(c.original_scene || '').replace(/^scene/i, '');
     const padded = /^\d+$/.test(raw) ? raw.padStart(2, '0') : raw;
-    return `${c.dataset} · Scene ${padded}`;
+    return `demo_${idx + 1} · ${c.dataset} Scene ${padded}`;
   }
 
   renderSelectors() {
@@ -572,6 +361,8 @@ class MultiMethodRenderComparison {
 
       const img = document.createElement('img');
       img.src = `./${c.images.gt}`;
+      img.width = 518;
+      img.height = 350;
       img.alt = '';
       img.loading = 'lazy';
 
@@ -580,11 +371,11 @@ class MultiMethodRenderComparison {
       const shortDs = c.dataset === 'DUT-VTUAV' ? 'DUT' : c.dataset === 'Dynamic_LTR' ? 'LTR' : 'FLIR';
       const raw = String(c.original_scene || '').replace(/^scene/i, '');
       const padded = /^\d+$/.test(raw) ? raw.padStart(2, '0') : raw;
-      title.textContent = `${shortDs} · Scene ${padded}`;
+      title.textContent = `demo_${idx + 1} · ${shortDs} ${padded}`;
 
       const sub = document.createElement('span');
       sub.className = 'thumb-meta';
-      sub.textContent = `Frame ${formatFrame(c.frame)}`;
+      sub.textContent = `Held-out f${formatFrame(c.frame)}`;
 
       btn.append(img, title, sub);
       btn.addEventListener('click', () => {
@@ -628,9 +419,69 @@ class MultiMethodRenderComparison {
     return this.imageCache.get(src);
   }
 
+  renderErrorMap(gtImg, predImg) {
+    if (!this.errCanvas || !gtImg || !predImg) return;
+    const w = gtImg.naturalWidth || 518;
+    const h = gtImg.naturalHeight || 350;
+    this.errCanvas.width = w;
+    this.errCanvas.height = h;
+    const outCtx = this.errCanvas.getContext('2d');
+    if (!outCtx) return;
+
+    try {
+      this.scratchA.width = w;
+      this.scratchA.height = h;
+      this.scratchB.width = w;
+      this.scratchB.height = h;
+      const ctxA = this.scratchA.getContext('2d', { willReadFrequently: true });
+      const ctxB = this.scratchB.getContext('2d', { willReadFrequently: true });
+      ctxA.drawImage(gtImg, 0, 0, w, h);
+      ctxB.drawImage(predImg, 0, 0, w, h);
+
+      const dataA = ctxA.getImageData(0, 0, w, h).data;
+      const dataB = ctxB.getImageData(0, 0, w, h).data;
+      const out = outCtx.createImageData(w, h);
+      const dst = out.data;
+
+      // Fixed shared scale across all 6 methods: 0..64 intensity error -> 0..255 Magma LUT
+      const SCALE = 255 / 64;
+      let sumErr = 0;
+      const pixels = w * h;
+      for (let i = 0; i < dataA.length; i += 4) {
+        const diff = (
+          Math.abs(dataA[i] - dataB[i]) +
+          Math.abs(dataA[i + 1] - dataB[i + 1]) +
+          Math.abs(dataA[i + 2] - dataB[i + 2])
+        ) / 3;
+        sumErr += diff;
+        const idx = Math.min(255, Math.round(diff * SCALE)) * 3;
+        dst[i] = MAGMA_LUT[idx];
+        dst[i + 1] = MAGMA_LUT[idx + 1];
+        dst[i + 2] = MAGMA_LUT[idx + 2];
+        dst[i + 3] = 255;
+      }
+
+      outCtx.putImageData(out, 0, 0);
+      const mae = sumErr / Math.max(1, pixels);
+      if (this.errMaeReadout) this.errMaeReadout.textContent = `MAE ${mae.toFixed(2)} / 255`;
+      if (this.errNote) this.errNote.hidden = true;
+    } catch {
+      outCtx.fillStyle = '#0D1720';
+      outCtx.fillRect(0, 0, w, h);
+      if (this.errMaeReadout) this.errMaeReadout.textContent = 'HTTP required';
+      if (this.errNote) {
+        this.errNote.textContent = 'Live pixel-wise error map computation requires serving over HTTP (e.g., python -m http.server or GitHub Pages); Split Wipe works offline.';
+        this.errNote.hidden = false;
+      }
+    }
+  }
+
   renderPsnrTable(c) {
     if (!this.psnrList) return;
     const psnrs = c.full_image_psnr || {};
+    const vals = RENDER_METHODS.map((m) => psnrs[m.key]).filter((v) => Number.isFinite(v));
+    const minVal = vals.length ? Math.min(...vals) : 15;
+    const maxVal = vals.length ? Math.max(...vals) : 40;
     const dtgtScore = psnrs.DTGT ?? 0;
     const baselineScores = RENDER_METHODS.filter((m) => m.key !== 'DTGT').map((m) => psnrs[m.key] ?? 0);
     const bestBaseline = Math.max(...baselineScores);
@@ -644,6 +495,11 @@ class MultiMethodRenderComparison {
       btn.className = 'psnr-row-btn';
       if (m.key === 'DTGT') btn.classList.add('is-ours');
       btn.setAttribute('aria-pressed', String(m.key === this.method));
+
+      const pct = Number.isFinite(val) && maxVal > minVal
+        ? 22 + ((val - minVal) / (maxVal - minVal)) * 78
+        : 100;
+      btn.style.setProperty('--bar-pct', `${pct.toFixed(1)}%`);
 
       const nameSpan = document.createElement('span');
       nameSpan.className = 'psnr-method';
@@ -684,13 +540,30 @@ class MultiMethodRenderComparison {
       ]);
       if (token !== this.reqSeq) return;
 
+      this.lastLoadedPair = { gt: gtLoaded, pred: predLoaded };
+      const ratio = `${gtLoaded.naturalWidth} / ${gtLoaded.naturalHeight}`;
+
       this.gtImg.src = gtLoaded.src;
       this.predImg.src = predLoaded.src;
-      this.stage.style.aspectRatio = `${gtLoaded.naturalWidth} / ${gtLoaded.naturalHeight}`;
+      this.stage.style.aspectRatio = ratio;
 
-      const sceneText = `${this.formatSceneName(c)} · Frame ${formatFrame(c.frame)}`;
+      if (this.errGtImg) this.errGtImg.src = gtLoaded.src;
+      if (this.errPredImg) this.errPredImg.src = predLoaded.src;
+      if (this.errPredTitle) this.errPredTitle.textContent = meta.label.replace(' (Ours)', '');
+      if (this.errPredRole) {
+        this.errPredRole.textContent = meta.role;
+        this.errPredRole.className = `role-badge ${this.method === 'DTGT' ? 'is-ours-badge' : 'is-baseline'}`;
+      }
+      if (this.errPredCard) {
+        this.errPredCard.classList.toggle('is-ours-panel', this.method === 'DTGT');
+      }
+
+      const sceneText = `${this.formatSceneName(c, this.caseIndex)} · Frame ${formatFrame(c.frame)}`;
       this.gtImg.alt = `${sceneText} · Reference Ground Truth`;
       this.predImg.alt = `${sceneText} · ${meta.label}`;
+      if (this.errGtImg) this.errGtImg.alt = this.gtImg.alt;
+      if (this.errPredImg) this.errPredImg.alt = this.predImg.alt;
+
       if (this.caseLabel) this.caseLabel.textContent = sceneText;
       if (this.rightBadge) {
         this.rightBadge.textContent = `${meta.role} · ${meta.label.replace(' (Ours)', '')}`;
@@ -705,6 +578,9 @@ class MultiMethodRenderComparison {
       });
 
       this.renderPsnrTable(c);
+      if (this.viewMode === 'error') {
+        this.renderErrorMap(gtLoaded, predLoaded);
+      }
       if (this.statusEl) this.statusEl.textContent = '';
       this.root.dataset.ready = 'true';
     } catch {
@@ -716,712 +592,160 @@ class MultiMethodRenderComparison {
 }
 
 /* ============================================================
-   Section 5B: 20-Frame Sequence Playback (Dynamic_LTR scene22)
+   Interactive SVG Pareto Chart Readout (Table 2)
    ============================================================ */
-class Sequence20Playback {
-  constructor() {
-    this.panel = document.querySelector('#panel-comp-seq20');
-    this.controls = document.querySelector('#seq20-controls');
-    if (!this.panel || !this.controls) return;
+function initParetoChart() {
+  const readout = document.querySelector('#pareto-readout');
+  const points = Array.from(document.querySelectorAll('[data-chart-method]'));
+  if (!readout || points.length === 0) return;
 
-    this.frameCount = 20;
-    this.frameRate = 5;
-    this.inputFrames = new Set([0, 5, 10, 15]);
-    this.initialized = false;
-    this.active = false;
-    this.userPaused = isReducedMotion;
-    this.viewMode = 'wipe';
-    this.position = 0;
-    this.frameIndex = -1;
-    this.animation = null;
-    this.gtFrames = [];
-    this.renderFrames = [];
+  const selectPoint = (target) => {
+    points.forEach((pt) => pt.classList.toggle('is-active', pt === target));
+    const info = target.getAttribute('data-chart-info');
+    if (info) readout.textContent = info;
+  };
 
-    this.wipeWrap = document.querySelector('#seq20-wipe-wrap');
-    this.sideWrap = document.querySelector('#seq20-side-wrap');
-    this.stage = document.querySelector('#seq20-wipe-stage');
-    this.handle = document.querySelector('#seq20-wipe-handle');
-    this.wipeGt = document.querySelector('#seq20-wipe-gt');
-    this.wipeRender = document.querySelector('#seq20-wipe-render');
-    this.sideGt = document.querySelector('#seq20-side-gt');
-    this.sideRender = document.querySelector('#seq20-side-render');
-    this.playBtn = this.controls.querySelector('[data-play]');
-    this.stepButtons = Array.from(this.controls.querySelectorAll('[data-step]'));
-    this.slider = this.controls.querySelector('[data-seek]');
-    this.readout = this.controls.querySelector('[data-position]');
-    this.kindBadge = document.querySelector('#seq20-frame-kind');
-    this.errorEl = document.querySelector('#seq20-error');
-    this.modeButtons = Array.from(document.querySelectorAll('[data-seq20-mode]'));
-    this.jumpButtons = Array.from(document.querySelectorAll('[data-seq20-jump]'));
-    this.inputButtons = Array.from(document.querySelectorAll('[data-seq20-input]'));
-
-    bindSplitWipe(this.stage, this.handle, 50);
-
-    this.tick = (now) => {
-      const pos = Math.max(0, ((now - this.startTime) * this.frameRate) / 1000);
-      this.renderAt(pos % this.frameCount);
-      this.animation = requestAnimationFrame(this.tick);
-    };
-
-    this.playBtn.addEventListener('click', () => {
-      if (this.animation === null) {
-        this.userPaused = false;
-        this.play();
-      } else {
-        this.userPaused = true;
-        this.pause();
-      }
-    });
-
-    for (const stepBtn of this.stepButtons) {
-      stepBtn.addEventListener('click', () => {
-        this.userPaused = true;
-        this.pause();
-        const delta = Number(stepBtn.dataset.step);
-        const next = (Math.max(0, this.frameIndex) + delta + this.frameCount) % this.frameCount;
-        this.renderAt(next, true);
-        this.resetClock();
-      });
-    }
-
-    bindSeek(this.slider, (pos) => {
-      this.renderAt(pos);
-      this.resetClock();
-    });
-
-    this.modeButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.viewMode = btn.dataset.seq20Mode;
-        this.modeButtons.forEach((s) => s.setAttribute('aria-pressed', String(s === btn)));
-        this.wipeWrap.hidden = this.viewMode !== 'wipe';
-        this.sideWrap.hidden = this.viewMode !== 'side';
-      });
-    });
-
-    [...this.jumpButtons, ...this.inputButtons].forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = Number(btn.dataset.seq20Jump ?? btn.dataset.seq20Input);
-        if (!Number.isFinite(target)) return;
-        this.userPaused = true;
-        this.pause();
-        this.renderAt(target, true);
-        this.resetClock();
-      });
-    });
-
-    setSliderProgress(this.slider);
-  }
-
-  async ensureLoaded() {
-    if (this.initialized) return;
-    this.initialized = true;
-    if (this.errorEl) this.errorEl.hidden = true;
-
-    const loadImg = (src) =>
-      new Promise((resolve, reject) => {
-        const im = new Image();
-        im.onload = () => resolve(im);
-        im.onerror = () => reject(new Error(`Failed to load ${src}`));
-        im.src = src;
-      });
-
-    try {
-      const indices = Array.from({ length: this.frameCount }, (_, i) => i);
-      const [gts, renders] = await Promise.all([
-        Promise.all(indices.map((i) => loadImg(`./assets/frames/${formatFrame(i)}-gt.webp`))),
-        Promise.all(indices.map((i) => loadImg(`./assets/frames/${formatFrame(i)}-render.webp`))),
-      ]);
-      this.gtFrames = gts;
-      this.renderFrames = renders;
-
-      this.playBtn.disabled = false;
-      this.slider.disabled = false;
-      this.stepButtons.forEach((b) => { b.disabled = false; });
-      this.renderAt(7, true); // Start on held-out frame 07 for immediate visual contrast
-      if (this.active && !this.userPaused && !isReducedMotion) {
-        this.play();
-      } else {
-        showPlaying(this.playBtn, false);
-      }
-    } catch {
-      this.initialized = false;
-      if (this.errorEl) this.errorEl.hidden = false;
-    }
-  }
-
-  setTabActive(isActive) {
-    this.active = isActive;
-    if (isActive) {
-      if (!this.initialized) {
-        void this.ensureLoaded();
-      } else if (!this.userPaused && !isReducedMotion) {
-        this.play();
-      }
-    } else {
-      this.pause();
-    }
-  }
-
-  resetClock() {
-    this.startTime = performance.now() - (this.position / this.frameRate) * 1000;
-  }
-
-  play() {
-    if (this.animation !== null || !this.gtFrames.length) return;
-    this.resetClock();
-    showPlaying(this.playBtn, true);
-    this.animation = requestAnimationFrame(this.tick);
-  }
-
-  pause() {
-    cancelAnimationFrame(this.animation);
-    this.animation = null;
-    showPlaying(this.playBtn, false);
-  }
-
-  renderAt(pos, force = false) {
-    this.position = pos;
-    this.slider.valueAsNumber = pos;
-    setSliderProgress(this.slider);
-
-    const idx = Math.min(this.frameCount - 1, Math.floor(pos));
-    if (!force && idx === this.frameIndex) return;
-    this.frameIndex = idx;
-
-    const gt = this.gtFrames[idx];
-    const pred = this.renderFrames[idx];
-    if (gt && pred) {
-      const f = formatFrame(idx);
-      this.wipeGt.src = gt.src;
-      this.wipeRender.src = pred.src;
-      this.sideGt.src = gt.src;
-      this.sideRender.src = pred.src;
-      this.wipeGt.alt = `Frame ${f} · Ground Truth (Reference)`;
-      this.wipeRender.alt = `Frame ${f} · DTGT (Ours)`;
-      this.sideGt.alt = `Frame ${f} · Ground Truth (Reference)`;
-      this.sideRender.alt = `Frame ${f} · DTGT (Ours)`;
-    }
-
-    const padded = formatFrame(idx);
-    const isInput = this.inputFrames.has(idx);
-    this.readout.value = `Frame ${padded} / 19`;
-    this.slider.setAttribute('aria-valuetext', `Frame ${padded} of 19, ${isInput ? 'Input Frame' : 'Held-Out Target'}`);
-    if (this.kindBadge) {
-      this.kindBadge.textContent = isInput ? 'Input Frame' : 'Held-Out Target';
-      this.kindBadge.classList.toggle('is-input-frame', isInput);
-    }
-
-    this.jumpButtons.forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(Number(btn.dataset.seq20Jump) === idx));
-    });
-    this.inputButtons.forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(Number(btn.dataset.seq20Input) === idx));
-    });
-  }
+  points.forEach((pt) => {
+    pt.addEventListener('pointerenter', () => selectPoint(pt));
+    pt.addEventListener('focus', () => selectPoint(pt));
+    pt.addEventListener('click', () => selectPoint(pt));
+  });
 }
 
 /* ============================================================
-   Section 5C: Preserved Scene 17 12-Frame Baseline Comparison
+   Modern Scroll Enhancements + Fallbacks
+   - Native CSS scroll-target-group Scrollspy + IntersectionObserver fallback
+   - CSS Scroll Progress Bar fallback
+   - Horizontal Fade-Edge IntersectionObserver fallback
    ============================================================ */
-const interpolationFrames = [1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14];
-const BASELINE_LABELS = {
-  tapip3d: 'DGGT + TAPIP3D',
-  rife: 'DGGT + RIFE',
-};
+function initScrollEnhancements() {
+  const navLinks = Array.from(document.querySelectorAll('.top-nav a[href^="#"]'));
+  const sections = navLinks
+    .map((link) => document.querySelector(link.getAttribute('href')))
+    .filter(Boolean);
 
-class ComparisonPlayback {
-  constructor(controls) {
-    if (!controls) return;
-    this.controls = controls;
-    this.baselineButtons = Array.from(document.querySelectorAll('[data-baseline]'));
-    this.viewModeButtons = Array.from(document.querySelectorAll('[data-view-mode]'));
-    this.sideContainer = document.querySelector('#comparison-side');
-    this.wipeContainer = document.querySelector('#comparison-wipe');
-    this.baselineCaption = document.querySelector('#baseline-caption');
-    this.error = document.querySelector('#comparison-error');
-    this.slider = controls.querySelector('[data-seek]');
-    this.button = controls.querySelector('[data-play]');
-    this.stepButtons = Array.from(controls.querySelectorAll('[data-step]'));
-    this.readout = controls.querySelector('[data-position]');
-    this.frameRate = Number(controls.dataset.frameRate || 5);
-
-    this.slots = ['compare-reference', 'compare-baseline', 'compare-physir'].map((id) => ({
-      id,
-      container: document.getElementById(id).parentElement,
-    }));
-
-    this.wipeStage = document.querySelector('#wipe-stage');
-    this.wipeHandle = document.querySelector('#wipe-handle');
-    this.wipeLeftImg = document.querySelector('#wipe-left-img');
-    this.wipeRightImg = document.querySelector('#wipe-right-img');
-    this.wipeLeftBadge = document.querySelector('#wipe-left-badge');
-    this.wipeRightBadge = document.querySelector('#wipe-right-badge');
-    this.wipeLeftSelect = document.querySelector('#wipe-left-select');
-    this.wipeRightSelect = document.querySelector('#wipe-right-select');
-
-    this.initialized = false;
-    this.active = false;
-    this.userPaused = isReducedMotion;
-    this.position = 0;
-    this.frameIndex = 0;
-    this.animation = null;
-    this.singleFrames = new Map();
-    this.frameSets = new Map();
-    this.selection = 0;
-    this.selectedBaseline = 'tapip3d';
-    this.activeBaseline = null;
-    this.viewMode = 'side';
-
-    bindSplitWipe(this.wipeStage, this.wipeHandle, 50);
-
-    this.tick = (now) => {
-      const position = Math.max(0, ((now - this.startTime) * this.frameRate) / 1000);
-      this.renderAt(position % interpolationFrames.length);
-      this.animation = requestAnimationFrame(this.tick);
+  if (CSS.supports('scroll-target-group', 'auto')) {
+    const syncAriaCurrent = () => {
+      const active = document.querySelector('.top-nav a:target-current');
+      navLinks.forEach((link) => {
+        if (link === active) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
     };
-
-    this.button.addEventListener('click', () => {
-      if (this.animation === null) {
-        this.userPaused = false;
-        this.play();
-      } else {
-        this.userPaused = true;
-        this.pause();
-      }
-    });
-
-    for (const stepButton of this.stepButtons) {
-      stepButton.addEventListener('click', () => {
-        this.userPaused = true;
-        this.pause();
-        const delta = Number(stepButton.dataset.step);
-        const total = interpolationFrames.length;
-        const current = Math.floor(this.position);
-        const next = (current + delta + total) % total;
-        this.renderAt(next, true);
-        this.resetClock();
-      });
-    }
-
-    bindSeek(this.slider, (position) => {
-      this.renderAt(position);
-      this.resetClock();
-    });
-
-    for (const button of this.baselineButtons) {
-      button.addEventListener('click', () => {
-        const nextMethod = button.dataset.baseline;
-        if (nextMethod === this.selectedBaseline) return;
-        this.selectedBaseline = nextMethod;
-        for (const sibling of this.baselineButtons) {
-          sibling.setAttribute('aria-pressed', String(sibling === button));
-        }
-        void this.selectBaseline(nextMethod);
-      });
-    }
-
-    for (const button of this.viewModeButtons) {
-      button.addEventListener('click', () => this.setViewMode(button.dataset.viewMode));
-    }
-
-    this.wipeLeftSelect.addEventListener('change', () => this.renderWipeFrame(this.frameIndex));
-    this.wipeRightSelect.addEventListener('change', () => this.renderWipeFrame(this.frameIndex));
-    setSliderProgress(this.slider);
-  }
-
-  setTabActive(isActive) {
-    this.active = isActive;
-    if (isActive) {
-      if (!this.initialized) {
-        this.initialized = true;
-        void this.initProgressive();
-      } else if (!this.userPaused && !isReducedMotion) {
-        this.play();
-      }
-    } else {
-      this.pause();
-    }
-  }
-
-  loadSingleFrame(folder, frameNumber) {
-    const key = `${folder}/${frameNumber}`;
-    if (!this.singleFrames.has(key)) {
-      const promise = (async () => {
-        const image = new Image();
-        const file = String(frameNumber).padStart(5, '0');
-        image.src = `./assets/compare/${folder}/${file}.png`;
-        await image.decode();
-        return image;
-      })().catch((error) => {
-        this.singleFrames.delete(key);
-        throw error;
-      });
-      this.singleFrames.set(key, promise);
-    }
-    return this.singleFrames.get(key);
-  }
-
-  loadFrames(folder) {
-    if (!this.frameSets.has(folder)) {
-      const load = Promise.all(
-        interpolationFrames.map((frame) => this.loadSingleFrame(folder, frame)),
-      ).catch((error) => {
-        this.frameSets.delete(folder);
-        throw error;
-      });
-      this.frameSets.set(folder, load);
-    }
-    return this.frameSets.get(folder);
-  }
-
-  async initProgressive() {
-    this.error.hidden = true;
-    try {
-      const firstFrame = interpolationFrames[0];
-      const initialImages = await Promise.all([
-        this.loadSingleFrame('reference', firstFrame),
-        this.loadSingleFrame('tapip3d', firstFrame),
-        this.loadSingleFrame('physir', firstFrame),
-      ]);
-      this.frames = initialImages.map((img) => [img]);
-      this.labels = ['Reference · Ground Truth', `Baseline · ${BASELINE_LABELS.tapip3d}`, 'Baseline · PhysIR (Default TI)'];
-      this.activeBaseline = 'tapip3d';
-      this.renderAt(0, true);
-
-      await this.selectBaseline('tapip3d', true);
-
-      const preloadRife = () => {
-        void this.loadFrames('rife').catch(() => {});
-      };
-      if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(preloadRife, { timeout: 1500 });
-      } else {
-        setTimeout(preloadRife, 900);
-      }
-    } catch {
-      const label = this.button.querySelector('[data-play-label]');
-      if (label) label.textContent = 'Unavailable';
-      this.error.hidden = false;
-    }
-  }
-
-  async selectBaseline(method, isInitial = false) {
-    const selection = ++this.selection;
-    const label = BASELINE_LABELS[method];
-    this.error.hidden = true;
-
-    try {
-      const frames = await Promise.all(['reference', method, 'physir'].map((folder) => this.loadFrames(folder)));
-      if (selection !== this.selection) return;
-
-      this.activeBaseline = method;
-      this.frames = frames;
-      this.labels = ['Reference · Ground Truth', `Baseline · ${label}`, 'Baseline · PhysIR (Default TI)'];
-      this.baselineCaption.textContent = label;
-      this.updateDggtSelectLabels(label);
-      this.renderAt(this.position, true);
-
-      if (isInitial) {
-        this.slider.disabled = false;
-        this.button.disabled = false;
-        for (const stepButton of this.stepButtons) stepButton.disabled = false;
-        if (this.active && !this.userPaused && !isReducedMotion) {
-          this.play();
-        } else {
-          showPlaying(this.button, false);
-        }
-      }
-    } catch {
-      if (selection !== this.selection) return;
-      if (this.activeBaseline) {
-        this.selectedBaseline = this.activeBaseline;
-        for (const sibling of this.baselineButtons) {
-          sibling.setAttribute('aria-pressed', String(sibling.dataset.baseline === this.activeBaseline));
-        }
-      } else {
-        showPlaying(this.button, false);
-      }
-      this.error.hidden = false;
-    }
-  }
-
-  updateDggtSelectLabels(label) {
-    for (const select of [this.wipeLeftSelect, this.wipeRightSelect]) {
-      const dggtOption = select.querySelector('option[value="dggt"]');
-      if (dggtOption) dggtOption.textContent = `${label} (Baseline)`;
-    }
-  }
-
-  setViewMode(mode) {
-    if (mode !== 'side' && mode !== 'wipe') return;
-    this.viewMode = mode;
-    for (const button of this.viewModeButtons) {
-      button.setAttribute('aria-pressed', String(button.dataset.viewMode === mode));
-    }
-    this.sideContainer.hidden = mode !== 'side';
-    this.wipeContainer.hidden = mode !== 'wipe';
-    this.renderWipeFrame(this.frameIndex);
-  }
-
-  resolveLayerImage(choice, index) {
-    const paneIndex = choice === 'reference' ? 0 : choice === 'dggt' ? 1 : 2;
-    const set = this.frames?.[paneIndex];
-    const image = set?.[index] || set?.[0];
-    return {
-      src: image?.src || '',
-      label: this.labels?.[paneIndex] || '',
-    };
-  }
-
-  renderWipeFrame(index) {
-    if (!this.frames) return;
-    const left = this.resolveLayerImage(this.wipeLeftSelect.value, index);
-    const right = this.resolveLayerImage(this.wipeRightSelect.value, index);
-    const frameLabel = `Frame ${formatFrame(interpolationFrames[index])}`;
-
-    if (left.src && this.wipeLeftImg.src !== left.src) this.wipeLeftImg.src = left.src;
-    if (right.src && this.wipeRightImg.src !== right.src) this.wipeRightImg.src = right.src;
-
-    this.wipeLeftImg.alt = `${frameLabel} left layer: ${left.label}`;
-    this.wipeRightImg.alt = `${frameLabel} right layer: ${right.label}`;
-    this.wipeLeftBadge.textContent = left.label;
-    this.wipeRightBadge.textContent = right.label;
-  }
-
-  resetClock() {
-    this.startTime = performance.now() - (this.position / this.frameRate) * 1000;
-  }
-
-  play() {
-    if (this.animation !== null || !this.frames) return;
-    this.resetClock();
-    showPlaying(this.button, true);
-    this.animation = requestAnimationFrame(this.tick);
-  }
-
-  pause() {
-    cancelAnimationFrame(this.animation);
-    this.animation = null;
-    showPlaying(this.button, false);
-  }
-
-  renderAt(position, methodChanged = false) {
-    this.position = position;
-    this.slider.valueAsNumber = position;
-    setSliderProgress(this.slider);
-
-    const maxAvailable = (this.frames?.[0]?.length || 1) - 1;
-    const index = Math.min(maxAvailable, Math.floor(position));
-    if (!methodChanged && index === this.frameIndex) return;
-
-    this.frameIndex = index;
-    const frameNum = formatFrame(interpolationFrames[index]);
-    const readoutText = `Frame ${frameNum} · ${index + 1}/${interpolationFrames.length}`;
-    this.readout.value = readoutText;
-    this.slider.setAttribute('aria-valuetext', readoutText);
-
-    this.slots.forEach(({ id, container }, pane) => {
-      const image = this.frames[pane][index];
-      if (!image) return;
-      image.id = id;
-      image.alt = `Frame ${frameNum} · ${this.labels[pane]}`;
-      container.replaceChildren(image);
-    });
-
-    this.renderWipeFrame(index);
-  }
-}
-
-/* ============================================================
-   Initialize All Interactive Sections
-   ============================================================ */
-new MultiMethodRenderComparison();
-const seq20Playback = new Sequence20Playback();
-const comparisonPlayback = new ComparisonPlayback(document.querySelector('#comparison-controls'));
-
-initTabGroup('[data-comp-tab]', '[data-comp-panel]', 'compTab', 'compPanel', (key) => {
-  seq20Playback?.setTabActive?.(key === 'seq20');
-  comparisonPlayback?.setTabActive?.(key === 'scene17');
-});
-
-initTabGroup('[data-result-tab]', '[data-result-panel]', 'resultTab', 'resultPanel');
-initTabGroup('[data-dataset-tab]', '[data-dataset-panel]', 'datasetTab', 'datasetPanel');
-
-/* Preserved Scene 17 Motion Masks & Approximate 3D Preview */
-const canvas = document.querySelector('#point-cloud');
-const sourceVideo = document.querySelector('#source-video');
-const presetButtons = Array.from(document.querySelectorAll('[data-preset]'));
-const layerButtons = Array.from(document.querySelectorAll('[data-layer]'));
-const resetButton = document.querySelector('#reset-view');
-
-function syncPresetButtons(activePreset) {
-  for (const button of presetButtons) {
-    button.setAttribute('aria-pressed', String(button.dataset.preset === activePreset));
-  }
-}
-
-const pointCloud =
-  canvas && window.demoCloud && canvas.getContext('2d', { alpha: false }) && typeof PointCloudViewer === 'function'
-    ? new PointCloudViewer(canvas, window.demoCloud, {
-        reducedMotion: isReducedMotion,
-        onCameraChange: syncPresetButtons,
-      })
-    : null;
-
-if (pointCloud) {
-  for (const button of presetButtons) {
-    button.addEventListener('click', () => {
-      pointCloud.setPreset(button.dataset.preset);
-    });
-  }
-  resetButton?.addEventListener('click', () => pointCloud.reset());
-  for (const button of layerButtons) {
-    button.addEventListener('click', () => {
-      pointCloud.setLayerFilter(button.dataset.layer);
-      for (const sibling of layerButtons) {
-        sibling.setAttribute('aria-pressed', String(sibling === button));
-      }
-    });
-  }
-} else if (resetButton) {
-  resetButton.disabled = true;
-  for (const button of [...presetButtons, ...layerButtons]) button.disabled = true;
-  const helpEl = document.querySelector('#cloud-help');
-  if (helpEl) helpEl.textContent = '3D point cloud preview failed to initialize.';
-}
-
-let activeAnalysisTab = 'masks';
-const analysisSection = document.querySelector('#analysis');
-
-const maskPlayback = new PlaybackGroup(
-  document.querySelector('#mask-controls'),
-  Array.from(document.querySelectorAll('#panel-analysis-masks video')),
-  document.querySelector('#mask-error'),
-  () => {},
-  {
-    observeVisibility: true,
-    observeTarget: analysisSection,
-    isTabActive: () => activeAnalysisTab === 'masks',
-  },
-);
-
-const reconstructionPlayback = sourceVideo
-  ? new PlaybackGroup(
-      document.querySelector('#reconstruction-controls'),
-      [sourceVideo],
-      document.querySelector('#source-error'),
-      (frame) => pointCloud?.setFrame(frame),
-      {
-        deferAutoplay: true,
-        observeVisibility: true,
-        observeTarget: analysisSection,
-        isTabActive: () => activeAnalysisTab === 'scene17',
-      },
-    )
-  : null;
-
-const analysisTabs = initTabGroup('[data-analysis-tab]', '[data-analysis-panel]', 'analysisTab', 'analysisPanel', (key) => {
-  activeAnalysisTab = key;
-  if (key === 'scene17') {
-    pointCloud?.resize?.();
-    maskPlayback?.suspend?.();
-    if (!isReducedMotion) {
-      if (reconstructionPlayback) reconstructionPlayback.userPaused = false;
-      void reconstructionPlayback?.play?.();
-    }
-  } else {
-    reconstructionPlayback?.suspend?.();
-    if (!isReducedMotion) {
-      maskPlayback.userPaused = false;
-      void maskPlayback?.play?.();
-    }
-  }
-});
-
-function syncAnalysisHash() {
-  if (!analysisTabs) return;
-  if (window.location.hash === '#reconstruction') {
-    const tab = document.querySelector('#tab-analysis-scene17');
-    if (tab) analysisTabs.activate(tab);
-  } else if (window.location.hash === '#masks') {
-    const tab = document.querySelector('#tab-analysis-masks');
-    if (tab) analysisTabs.activate(tab);
-  }
-}
-
-syncAnalysisHash();
-window.addEventListener('hashchange', syncAnalysisHash);
-
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    maskPlayback?.suspend?.();
-    reconstructionPlayback?.suspend?.();
-    seq20Playback?.pause?.();
-    comparisonPlayback?.pause?.();
-  } else if (!isReducedMotion) {
-    if (activeAnalysisTab === 'scene17') {
-      if (reconstructionPlayback && !reconstructionPlayback.userPaused) void reconstructionPlayback.play();
-    } else if (!maskPlayback.userPaused) {
-      void maskPlayback.play();
-    }
-    if (seq20Playback?.active && !seq20Playback.userPaused) seq20Playback.play();
-    if (comparisonPlayback?.active && !comparisonPlayback.userPaused) comparisonPlayback.play();
-  }
-});
-
-if (typeof IntersectionObserver === 'function') {
-  const comparisonSection = document.querySelector('#comparison');
-  if (comparisonSection) {
-    new IntersectionObserver(
+    syncAriaCurrent();
+    document.addEventListener('scrollend', syncAriaCurrent, { passive: true });
+  } else if (sections.length > 0 && typeof IntersectionObserver === 'function') {
+    const observer = new IntersectionObserver(
       (entries) => {
-        const inView = entries.some((e) => e.isIntersecting);
-        if (!inView) {
-          seq20Playback?.pause?.();
-          comparisonPlayback?.pause?.();
-        } else if (!document.hidden && !isReducedMotion) {
-          if (seq20Playback?.active && !seq20Playback.userPaused) seq20Playback.play();
-          if (comparisonPlayback?.active && !comparisonPlayback.userPaused) comparisonPlayback.play();
-        }
+        const visibleEntry = entries.find((e) => e.isIntersecting);
+        if (!visibleEntry) return;
+        const id = `#${visibleEntry.target.id}`;
+        navLinks.forEach((link) => {
+          const isActive = link.getAttribute('href') === id;
+          link.classList.toggle('target-current', isActive);
+          if (isActive) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        });
       },
-      { threshold: 0.05 },
-    ).observe(comparisonSection);
+      { rootMargin: '-28% 0px -60% 0px', threshold: 0 },
+    );
+    sections.forEach((sec) => observer.observe(sec));
+  }
+
+  // Fallback for reading progress bar when CSS scroll-driven animations are unsupported
+  if (!CSS.supports('animation-timeline', 'scroll()') && !reducedMotionQuery.matches) {
+    const bar = document.querySelector('#scroll-progress');
+    if (bar) {
+      let ticking = false;
+      const updateBar = () => {
+        ticking = false;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+        bar.style.setProperty('--scroll-progress', ratio.toFixed(4));
+      };
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateBar);
+        }
+      }, { passive: true });
+      updateBar();
+    }
+  }
+
+  // Fallback for horizontal scroller edge fades when scroll-driven animations are unsupported
+  if (!CSS.supports('animation-timeline', 'scroll()') && typeof IntersectionObserver === 'function') {
+    document.querySelectorAll('.scroller-fade').forEach((scroller) => {
+      const first = scroller.firstElementChild;
+      const last = scroller.lastElementChild;
+      if (!first || !last || first === last) return;
+      const obs = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.target === first) {
+              scroller.classList.toggle('more-start', entry.intersectionRatio < 1);
+            } else if (entry.target === last) {
+              scroller.classList.toggle('more-end', entry.intersectionRatio < 1);
+            }
+          }
+        },
+        { root: scroller, threshold: 1, rootMargin: '1px' },
+      );
+      obs.observe(first);
+      obs.observe(last);
+    });
   }
 }
-
-reducedMotionQuery.addEventListener('change', (event) => {
-  isReducedMotion = event.matches;
-  pointCloud?.setReducedMotion?.(isReducedMotion);
-  if (isReducedMotion) {
-    reconstructionPlayback?.pause?.();
-    maskPlayback?.pause?.();
-    seq20Playback?.pause?.();
-    comparisonPlayback?.pause?.();
-  }
-});
 
 /* ============================================================
-   Accessible High-Res Figure Lightbox (<dialog>)
+   Accessible High-Res Figure Lightbox (<dialog closedby="any">)
+   Includes:
+   - Pointerdown+pointerup light-dismiss fallback when closedby is unsupported
+   - Top-layer discrete display/overlay exit animation fallback
+   - Instant cached opening, stale-load guard, and 100% vector zoom
    ============================================================ */
-const lightbox = document.querySelector('#lightbox');
-const lightboxHeader = lightbox?.querySelector('.lightbox-header');
-const lightboxBody = document.querySelector('#lightbox-body');
-const lightboxImg = document.querySelector('#lightbox-image');
-const lightboxCaption = document.querySelector('#lightbox-caption');
-const lightboxStatus = document.querySelector('#lightbox-status');
-const lightboxZoom = document.querySelector('#zoom-lightbox');
-const lightboxZoomLabel = document.querySelector('#zoom-lightbox-label');
-const lightboxClose = document.querySelector('#close-lightbox');
-const LIGHTBOX_EMPTY_SRC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E";
-let lastEnlargeTrigger = null;
-let lightboxLoadSeq = 0;
-
-function makeLightboxPlaceholder(width, height) {
-  const w = Math.max(1, Math.round(Number(width) || 1));
-  const h = Math.max(1, Math.round(Number(height) || 1));
-  return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'/%3E`;
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+  if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+    return false;
+  }
+  const probe = document.createElement('div');
+  probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = 'none';
+  supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+  probe.remove();
+  return supportsDisplayTransition;
 }
 
-if (lightbox && lightboxImg && lightboxCaption && lightboxClose) {
+function supportsTopLayerExit() {
+  return Boolean(window.CSS?.supports?.('overlay', 'auto')) && canTransitionDisplay();
+}
+
+function initLightbox() {
+  const lightbox = document.querySelector('#lightbox');
+  const lightboxHeader = lightbox?.querySelector('.lightbox-header');
+  const lightboxBody = document.querySelector('#lightbox-body');
+  const lightboxImg = document.querySelector('#lightbox-image');
+  const lightboxCaption = document.querySelector('#lightbox-caption');
+  const lightboxStatus = document.querySelector('#lightbox-status');
+  const lightboxZoom = document.querySelector('#zoom-lightbox');
+  const lightboxZoomLabel = document.querySelector('#zoom-lightbox-label');
+  const lightboxClose = document.querySelector('#close-lightbox');
+  const LIGHTBOX_EMPTY_SRC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E";
+
+  if (!lightbox || !lightboxImg || !lightboxCaption || !lightboxClose) return;
+
+  let lightboxLoadSeq = 0;
+
+  const makePlaceholder = (width, height) => {
+    const w = Math.max(1, Math.round(Number(width) || 1));
+    const h = Math.max(1, Math.round(Number(height) || 1));
+    return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'/%3E`;
+  };
+
   const syncLightboxBounds = () => {
     if (!lightbox.open) return;
     const headerHeight = lightboxHeader ? Math.ceil(lightboxHeader.getBoundingClientRect().height) : 64;
@@ -1464,10 +788,45 @@ if (lightbox && lightboxImg && lightboxCaption && lightboxClose) {
     lightboxStatus.hidden = true;
   };
 
+  const resetLightboxState = () => {
+    lightboxLoadSeq += 1;
+    lightbox.removeAttribute('data-closing');
+    setLightboxZoom(false);
+    lightbox.dataset.loading = 'false';
+    lightboxImg.hidden = false;
+    lightboxImg.src = LIGHTBOX_EMPTY_SRC;
+    hideLightboxStatus();
+  };
+
+  const closeTopLayer = async () => {
+    if (!lightbox.open) return;
+    if (typeof lightbox.close !== 'function') {
+      lightbox.removeAttribute('open');
+      resetLightboxState();
+      return;
+    }
+    if (!supportsTopLayerExit()) {
+      if (lightbox.hasAttribute('data-closing')) return;
+      lightbox.setAttribute('data-closing', '');
+      const animations = typeof lightbox.getAnimations === 'function'
+        ? lightbox.getAnimations({ subtree: true })
+        : [];
+      if (animations.length > 0) {
+        await Promise.race([
+          Promise.allSettled(animations.map((a) => a.finished)),
+          new Promise((r) => setTimeout(r, 400)),
+        ]);
+      }
+      if (!lightbox.hasAttribute('data-closing')) return;
+      lightbox.removeAttribute('data-closing');
+    }
+    lightbox.close();
+  };
+
   document.querySelectorAll('[data-enlarge]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
       const seq = ++lightboxLoadSeq;
-      lastEnlargeTrigger = trigger;
+      lightbox.removeAttribute('data-closing');
       const targetSrc = trigger.dataset.enlarge;
       const caption = trigger.dataset.caption || '';
       const sourceImg = trigger.closest('.paper-figure')?.querySelector('img');
@@ -1497,7 +856,7 @@ if (lightbox && lightboxImg && lightboxCaption && lightboxClose) {
         lightboxImg.src = targetSrc;
       } else {
         lightbox.dataset.loading = 'true';
-        lightboxImg.src = intrinsicW > 0 && intrinsicH > 0 ? makeLightboxPlaceholder(intrinsicW, intrinsicH) : LIGHTBOX_EMPTY_SRC;
+        lightboxImg.src = intrinsicW > 0 && intrinsicH > 0 ? makePlaceholder(intrinsicW, intrinsicH) : LIGHTBOX_EMPTY_SRC;
         showLightboxStatus('Loading figure…', false);
         const preload = new Image();
         preload.onload = () => {
@@ -1533,90 +892,104 @@ if (lightbox && lightboxImg && lightboxCaption && lightboxClose) {
   lightboxZoom?.addEventListener('click', toggleLightboxZoom);
   lightboxImg.addEventListener('click', toggleLightboxZoom);
   window.addEventListener('resize', syncLightboxBounds);
+  lightboxClose.addEventListener('click', () => { void closeTopLayer(); });
 
-  const resetLightboxState = () => {
-    lightboxLoadSeq++;
-    setLightboxZoom(false);
-    lightbox.dataset.loading = 'false';
-    lightboxImg.hidden = false;
-    lightboxImg.src = LIGHTBOX_EMPTY_SRC;
-    hideLightboxStatus();
-  };
-
-  const closeLightbox = () => {
-    if (typeof lightbox.close === 'function') {
-      lightbox.close();
-    } else {
-      lightbox.removeAttribute('open');
-      resetLightboxState();
-      lastEnlargeTrigger?.focus?.();
-    }
-  };
-
-  lightboxClose.addEventListener('click', closeLightbox);
-  lightbox.addEventListener('click', (event) => {
-    if (event.target !== lightbox) return;
-    const rect = lightbox.getBoundingClientRect();
-    if (
-      event.clientX < rect.left ||
-      event.clientX > rect.right ||
-      event.clientY < rect.top ||
-      event.clientY > rect.bottom
-    ) {
-      closeLightbox();
+  // Route native cancel (Esc / closedby light dismiss) through exit animation fallback when needed
+  lightbox.addEventListener('cancel', (event) => {
+    if (!supportsTopLayerExit()) {
+      event.preventDefault();
+      void closeTopLayer();
     }
   });
+
+  // Fallback light-dismiss for browsers without native <dialog closedby="any">
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const isOutside = (e) => {
+      const r = lightbox.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    lightbox.addEventListener('pointerdown', (e) => {
+      pressedOutside = isOutside(e);
+    });
+    lightbox.addEventListener('pointerup', (e) => {
+      if (pressedOutside && isOutside(e)) {
+        pressedOutside = false;
+        void closeTopLayer();
+      }
+    });
+  }
+
   lightbox.addEventListener('close', () => {
+    lightbox.returnValue = '';
     resetLightboxState();
-    lastEnlargeTrigger?.focus?.();
   });
 }
 
 /* ============================================================
    BibTeX Copy & Back to Top
    ============================================================ */
-const copyBibtexButton = document.querySelector('#copy-bibtex');
-const copyStatus = document.querySelector('#copy-status');
+function initBibtexCopy() {
+  const copyBibtexButton = document.querySelector('#copy-bibtex');
+  const copyStatus = document.querySelector('#copy-status');
+  if (!copyBibtexButton) return;
 
-function fallbackCopyText(text) {
-  const area = document.createElement('textarea');
-  area.value = text;
-  area.setAttribute('readonly', '');
-  area.style.position = 'fixed';
-  area.style.opacity = '0';
-  document.body.appendChild(area);
-  area.select();
-  const ok = document.execCommand('copy');
-  document.body.removeChild(area);
-  return ok;
-}
+  const fallbackCopyText = (text) => {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    return ok;
+  };
 
-copyBibtexButton?.addEventListener('click', async () => {
-  const entry = document.querySelector('#bibtex-entry')?.textContent.trim() || '';
-  let copied = false;
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(entry);
-      copied = true;
-    } catch {
+  copyBibtexButton.addEventListener('click', async () => {
+    const entry = document.querySelector('#bibtex-entry')?.textContent.trim() || '';
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(entry);
+        copied = true;
+      } catch {
+        copied = fallbackCopyText(entry);
+      }
+    } else {
       copied = fallbackCopyText(entry);
     }
-  } else {
-    copied = fallbackCopyText(entry);
-  }
-  if (copyStatus) {
-    copyStatus.textContent = copied
-      ? 'Copied BibTeX entry to clipboard.'
-      : 'Unable to access clipboard automatically; select and copy the citation block manually.';
-    copyStatus.hidden = false;
-  }
-});
 
-const backToTopLink = document.querySelector('#back-to-top');
-backToTopLink?.addEventListener('click', (event) => {
-  event.preventDefault();
-  window.scrollTo({
-    top: 0,
-    behavior: isReducedMotion ? 'auto' : 'smooth',
+    if (copyStatus) {
+      copyStatus.textContent = copied
+        ? 'BibTeX entry copied to clipboard.'
+        : 'Copy unavailable. Select the BibTeX block manually.';
+      copyStatus.hidden = false;
+    }
+    const label = copyBibtexButton.querySelector('span');
+    if (copied && label) {
+      label.textContent = 'Copied';
+      setTimeout(() => {
+        label.textContent = 'Copy BibTeX';
+      }, 1800);
+    }
   });
+}
+
+/* ============================================================
+   Initialize All Interactive Modules
+   ============================================================ */
+new MultiMethodRenderComparison();
+initTabGroup('[data-result-tab]', '[data-result-panel]', 'resultTab', 'resultPanel');
+initTabGroup('[data-dataset-tab]', '[data-dataset-panel]', 'datasetTab', 'datasetPanel');
+initTabGroup('[data-ablation-tab]', '[data-ablation-panel]', 'ablationTab', 'ablationPanel');
+initParetoChart();
+initScrollEnhancements();
+initLightbox();
+initBibtexCopy();
+
+document.querySelector('#back-to-top')?.addEventListener('click', (event) => {
+  event.preventDefault();
+  window.scrollTo({ top: 0, behavior: reducedMotionQuery.matches ? 'auto' : 'smooth' });
 });

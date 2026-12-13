@@ -2,6 +2,7 @@
 
 (() => {
   const root = document.querySelector('#motion-viewer');
+  const section = document.querySelector('#dynamic-4d');
   if (!root) return;
 
   const video = document.querySelector('#motion-video');
@@ -14,28 +15,24 @@
   const frameKindEl = document.querySelector('#motion-frame-kind');
   const labelEl = document.querySelector('#motion-label');
   const resetViewBtn = document.querySelector('#motion-reset-view');
-  const anysplatToggle = document.querySelector('#motion-toggle-anysplat');
-  const anysplatCard = document.querySelector('#motion-card-anysplat');
-  const motionGrid = document.querySelector('#motion-grid');
   const demoButtons = Array.from(document.querySelectorAll('[data-motion-demo]'));
 
   const INPUT_FRAMES = new Set([0, 5, 10, 15]);
-  const CORE_METHODS = ['dtgt', 'nopo4d', 'dggt'];
+  // Aligned strictly with collaborator UI: 3 dynamic 4D methods (NoPo4D, DGGT, DTGT) across 3 selected clips
+  const METHODS = ['dtgt', 'nopo4d', 'dggt'];
   const CLIP_LABELS = {
-    3: 'Clip 1 · DUT-VTUAV Scene 06',
-    4: 'Clip 2 · DUT-VTUAV Scene 21',
-    5: 'Clip 3 · DUT-VTUAV Scene 24',
-    1: 'Clip 4 · DUT-VTUAV Scene 03',
-    2: 'Clip 5 · DUT-VTUAV Scene 04',
+    3: 'demo_1 · DUT-VTUAV Scene 06',
+    4: 'demo_2 · DUT-VTUAV Scene 21',
+    5: 'demo_3 · DUT-VTUAV Scene 24',
   };
 
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let isReducedMotion = reducedMotionQuery.matches;
   let userPaused = isReducedMotion;
   let visible = false;
+  let renderSkipped = false;
   let startPromise = null;
   let ready = false;
-  let showAnysplat = false;
   let manifest = null;
   let clip = null;
   let pendingClipId = 3;
@@ -43,11 +40,10 @@
   let videoURL = null;
   let abortVideoDecode = null;
   let requestSeq = 0;
-  let anysplatSeq = 0;
   let currentFrame = -1;
   let progressRaf = null;
 
-  // Camera state initialized to each clip's optimal fixed_view; supports gentle clamped orbit + zoom
+  // Initialized to each clip's screened fixed_view; supports gentle clamped inspection tilt + zoom
   let baseYaw = 0;
   let basePitch = 0;
   let yaw = 0;
@@ -111,6 +107,7 @@
   }
 
   function showError(msg) {
+    root.dataset.loading = 'false';
     if (statusEl) statusEl.textContent = '';
     if (errorEl) {
       errorEl.textContent = msg;
@@ -144,7 +141,7 @@
       gl.shaderSource(sh, src);
       gl.compileShader(sh);
       if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        throw new Error(gl.getShaderInfoLog(sh) || 'Shader error');
+        throw new Error(gl.getShaderInfoLog(sh) || 'Shader compilation error');
       }
       return sh;
     };
@@ -279,12 +276,9 @@
     return view;
   }
 
-  function activeMethods() {
-    return showAnysplat ? [...CORE_METHODS, 'anysplat'] : CORE_METHODS;
-  }
-
   function draw() {
-    for (const method of activeMethods()) {
+    if (renderSkipped) return;
+    for (const method of METHODS) {
       const v = views.get(method);
       if (!v) continue;
       const { gl, canvas, u } = v;
@@ -336,7 +330,7 @@
     if (t === currentFrame) return;
     currentFrame = t;
 
-    for (const method of activeMethods()) {
+    for (const method of METHODS) {
       uploadFrameForView(views.get(method), t);
     }
 
@@ -367,7 +361,7 @@
   function startProgressLoop() {
     if (progressRaf !== null) return;
     const tickProgress = () => {
-      if (ready && !video.paused && manifest) {
+      if (ready && !video.paused && !renderSkipped && manifest) {
         setSliderVisual(video.currentTime * (manifest.fps || 5));
         progressRaf = requestAnimationFrame(tickProgress);
       } else {
@@ -385,7 +379,7 @@
   }
 
   async function playVideo() {
-    if (!ready || !visible || userPaused || document.hidden) return;
+    if (!ready || !visible || renderSkipped || userPaused || document.hidden) return;
     try {
       await video.play();
     } catch {
@@ -462,34 +456,6 @@
     }
   }
 
-  async function ensureAnysplatLoaded() {
-    if (!showAnysplat || !clip) return;
-    const v = initMethodCanvas('anysplat');
-    if (v.data && v.info === clip.methods.anysplat) {
-      uploadFrameForView(v, Math.max(0, currentFrame));
-      draw();
-      return;
-    }
-    const token = requestSeq;
-    const aToken = ++anysplatSeq;
-    const targetClip = clip;
-    if (statusEl) statusEl.textContent = 'Loading static AnySplat baseline…';
-    try {
-      const buf = await fetchPossiblyGzipped(`./assets/motion/${targetClip.methods.anysplat.file}`);
-      if (token !== requestSeq || aToken !== anysplatSeq || !showAnysplat) return;
-      v.data = buf;
-      v.info = targetClip.methods.anysplat;
-      v.uploaded = -1;
-      uploadFrameForView(v, Math.max(0, currentFrame));
-      if (statusEl) statusEl.textContent = '';
-      draw();
-    } catch (err) {
-      if (token === requestSeq && aToken === anysplatSeq) {
-        showError(err?.message || 'Failed to load AnySplat static cloud.');
-      }
-    }
-  }
-
   function setActiveClipIndicators(id) {
     if (labelEl && CLIP_LABELS[id]) labelEl.textContent = CLIP_LABELS[id];
     demoButtons.forEach((btn) => {
@@ -502,9 +468,9 @@
     activeLoadId = id;
     pendingClipId = id;
     const token = ++requestSeq;
-    anysplatSeq++;
     ready = false;
     root.dataset.ready = 'false';
+    root.dataset.loading = 'true';
     clearError();
     setActiveClipIndicators(id);
     stopProgressLoop();
@@ -534,21 +500,20 @@
 
     try {
       const selected = manifest.clips.find((c) => c.id === id);
-      if (!selected) throw new Error(`Clip ${id} not found in motion manifest.`);
+      if (!selected) throw new Error(`Demo ${id} not found in motion manifest.`);
 
-      const methodsToLoad = activeMethods();
-      methodsToLoad.forEach((m) => initMethodCanvas(m));
+      METHODS.forEach((m) => initMethodCanvas(m));
 
       const videoCandidates = getVideoCandidates(selected);
       const primaryBlobPromise = fetchVideoBlob(videoCandidates[0]).catch((err) => ({ __error: err }));
       const [buffers, primaryResult] = await Promise.all([
-        Promise.all(methodsToLoad.map((m) => fetchPossiblyGzipped(`./assets/motion/${selected.methods[m].file}`))),
+        Promise.all(METHODS.map((m) => fetchPossiblyGzipped(`./assets/motion/${selected.methods[m].file}`))),
         primaryBlobPromise,
       ]);
       if (token !== requestSeq) return;
 
       clip = selected;
-      methodsToLoad.forEach((m, idx) => {
+      METHODS.forEach((m, idx) => {
         const v = views.get(m);
         v.data = buffers[idx];
         v.info = clip.methods[m];
@@ -581,6 +546,7 @@
 
       ready = true;
       root.dataset.ready = 'true';
+      root.dataset.loading = 'false';
       root.dataset.clip = String(id);
       if (playBtn) playBtn.disabled = false;
       if (slider) slider.disabled = false;
@@ -591,11 +557,6 @@
       setSliderVisual(0);
       setFrame(0);
       if (statusEl) statusEl.textContent = '';
-
-      // If user toggled + AnySplat ON while this clip was downloading, load it now
-      if (showAnysplat && views.get('anysplat')?.info !== clip.methods.anysplat) {
-        void ensureAnysplatLoaded();
-      }
 
       if (isReducedMotion) {
         pauseVideo(true);
@@ -618,8 +579,8 @@
       }
 
       try {
-        CORE_METHODS.forEach((m) => initMethodCanvas(m));
-        const res = await fetch('./assets/motion/manifest.json');
+        METHODS.forEach((m) => initMethodCanvas(m));
+        const res = await fetch('./assets/motion/selected-manifest.json');
         if (!res.ok) throw new Error('Motion manifest is unavailable.');
         manifest = await res.json();
         await loadDemo(pendingClipId);
@@ -683,28 +644,6 @@
 
   resetViewBtn?.addEventListener('click', () => resetView());
 
-  anysplatToggle?.addEventListener('click', async () => {
-    showAnysplat = !showAnysplat;
-    anysplatToggle.setAttribute('aria-pressed', String(showAnysplat));
-    if (anysplatCard) anysplatCard.hidden = !showAnysplat;
-    if (motionGrid) motionGrid.classList.toggle('has-anysplat', showAnysplat);
-    if (showAnysplat) {
-      try {
-        initMethodCanvas('anysplat');
-      } catch (err) {
-        showError(err?.message || 'Unable to initialize AnySplat WebGL viewport.');
-        return;
-      }
-      if (ready && clip) {
-        await ensureAnysplatLoaded();
-      } else {
-        draw();
-      }
-    } else {
-      draw();
-    }
-  });
-
   video.addEventListener('play', () => {
     showPlayingState(true);
     startProgressLoop();
@@ -723,7 +662,7 @@
 
   if (video.requestVideoFrameCallback) {
     const onVideoFrame = (_, meta) => {
-      if (ready && manifest) {
+      if (ready && manifest && !renderSkipped) {
         const fps = manifest.fps || 5;
         setFrame(Math.min((manifest.frames || 20) - 1, Math.floor(meta.mediaTime * fps + 0.02)));
       }
@@ -732,7 +671,7 @@
     video.requestVideoFrameCallback(onVideoFrame);
   } else {
     const fallbackTick = () => {
-      if (ready && !video.seeking && !video.paused && manifest) {
+      if (ready && !video.seeking && !video.paused && !renderSkipped && manifest) {
         const fps = manifest.fps || 5;
         setFrame(Math.min((manifest.frames || 20) - 1, Math.floor(video.currentTime * fps + 0.02)));
       }
@@ -748,19 +687,34 @@
 
   new ResizeObserver(() => draw()).observe(root);
 
-  new IntersectionObserver(
-    (entries) => {
-      visible = entries[0].isIntersecting;
-      if (visible) {
-        if (!startPromise) void start();
-        else void playVideo();
-      } else {
-        video.pause();
-        stopProgressLoop();
-      }
-    },
-    { threshold: 0.05 },
-  ).observe(root);
+  section?.addEventListener('contentvisibilityautostatechange', (event) => {
+    renderSkipped = Boolean(event.skipped);
+    if (renderSkipped) {
+      video.pause();
+      stopProgressLoop();
+    } else if (visible) {
+      draw();
+      void playVideo();
+    }
+  });
+
+  if (window.location.protocol === 'file:') {
+    void start();
+  } else {
+    new IntersectionObserver(
+      (entries) => {
+        visible = entries[0].isIntersecting;
+        if (visible) {
+          if (!startPromise) void start();
+          else void playVideo();
+        } else {
+          video.pause();
+          stopProgressLoop();
+        }
+      },
+      { rootMargin: '250px', threshold: 0.05 },
+    ).observe(root);
+  }
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {

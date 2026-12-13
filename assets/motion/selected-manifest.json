@@ -1,0 +1,1288 @@
+{
+  "fps": 5,
+  "frames": 20,
+  "inputs": [
+    0,
+    5,
+    10,
+    15
+  ],
+  "methods": [
+    "anysplat",
+    "nopo4d",
+    "dggt",
+    "dtgt"
+  ],
+  "representation": "Time-indexed visible surfaces from expected rendered depth at a fixed predicted camera (t=7). Not accumulated source snapshots. Displayed from an independent fixed orthographic viewpoint.",
+  "sampling": "Uniform stride 2, depth > 0 and alpha > 0.05, no geometric repair. One translation/uniform scale per method for all 20 frames; all-frame bounds determine fixed framing.",
+  "format": "gzip of per-frame concatenated interleaved float32 xyz and uint8 rgba (16 bytes per point), little endian. Frame byte ranges in manifest.",
+  "caveats": {
+    "anysplat": "Static model: one unchanged cloud at every time.",
+    "dggt": "Original runner holds the final dynamic state after frame 15.",
+    "dtgt": "Predictor mode, before image-only conditional refinement.",
+    "reference": "Original video shown above is not an inference input beyond frames 0/5/10/15."
+  },
+  "clips": [
+    {
+      "id": 3,
+      "source_dataset": "DUT-VTUAV",
+      "source_scene": 6,
+      "video": "demo3/reference.webm",
+      "poster": "demo3/poster.webp",
+      "methods": {
+        "anysplat": {
+          "file": "demo3/anysplat.bin.gz",
+          "frames": [
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            }
+          ],
+          "center": [
+            -0.0008806735547892306,
+            0.0013314010805241968,
+            -0.9263412952423096
+          ],
+          "scale": 0.2551345831986865,
+          "bounds": [
+            -0.8907591700553894,
+            -0.7493596076965332,
+            0.9046217203140259,
+            0.9366621375083923
+          ],
+          "radius": 1.209725022315979,
+          "static": true,
+          "geometry_change": 0.0
+        },
+        "nopo4d": {
+          "file": "demo3/nopo4d.bin.gz",
+          "frames": [
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 609168,
+              "count": 38073
+            },
+            {
+              "offset": 1218336,
+              "count": 38073
+            },
+            {
+              "offset": 1827504,
+              "count": 38073
+            },
+            {
+              "offset": 2436672,
+              "count": 38073
+            },
+            {
+              "offset": 3045840,
+              "count": 38073
+            },
+            {
+              "offset": 3655008,
+              "count": 38073
+            },
+            {
+              "offset": 4264176,
+              "count": 38073
+            },
+            {
+              "offset": 4873344,
+              "count": 38073
+            },
+            {
+              "offset": 5482512,
+              "count": 38073
+            },
+            {
+              "offset": 6091680,
+              "count": 38073
+            },
+            {
+              "offset": 6700848,
+              "count": 38073
+            },
+            {
+              "offset": 7310016,
+              "count": 38073
+            },
+            {
+              "offset": 7919184,
+              "count": 38073
+            },
+            {
+              "offset": 8528352,
+              "count": 38073
+            },
+            {
+              "offset": 9137520,
+              "count": 38072
+            },
+            {
+              "offset": 9746672,
+              "count": 38062
+            },
+            {
+              "offset": 10355664,
+              "count": 38050
+            },
+            {
+              "offset": 10964464,
+              "count": 38038
+            },
+            {
+              "offset": 11573072,
+              "count": 38026
+            }
+          ],
+          "center": [
+            -0.0023127788377481713,
+            0.0026370169269308427,
+            -0.9006147980690002
+          ],
+          "scale": 0.5963745763510833,
+          "bounds": [
+            -1.0131412744522095,
+            -0.6357846856117249,
+            0.993491530418396,
+            0.716938316822052
+          ],
+          "radius": 1.2103649377822876,
+          "static": false,
+          "geometry_change": 0.004718245830525148
+        },
+        "dggt": {
+          "file": "demo3/dggt.bin.gz",
+          "frames": [
+            {
+              "offset": 0,
+              "count": 38071
+            },
+            {
+              "offset": 609136,
+              "count": 38072
+            },
+            {
+              "offset": 1218288,
+              "count": 38073
+            },
+            {
+              "offset": 1827456,
+              "count": 38073
+            },
+            {
+              "offset": 2436624,
+              "count": 38073
+            },
+            {
+              "offset": 3045792,
+              "count": 38073
+            },
+            {
+              "offset": 3654960,
+              "count": 38073
+            },
+            {
+              "offset": 4264128,
+              "count": 38073
+            },
+            {
+              "offset": 4873296,
+              "count": 38073
+            },
+            {
+              "offset": 5482464,
+              "count": 38073
+            },
+            {
+              "offset": 6091632,
+              "count": 38073
+            },
+            {
+              "offset": 6700800,
+              "count": 38073
+            },
+            {
+              "offset": 7309968,
+              "count": 38073
+            },
+            {
+              "offset": 7919136,
+              "count": 38073
+            },
+            {
+              "offset": 8528304,
+              "count": 38071
+            },
+            {
+              "offset": 9137440,
+              "count": 38034
+            },
+            {
+              "offset": 9745984,
+              "count": 37981
+            },
+            {
+              "offset": 10353680,
+              "count": 37928
+            },
+            {
+              "offset": 10960528,
+              "count": 37868
+            },
+            {
+              "offset": 11566416,
+              "count": 37757
+            }
+          ],
+          "center": [
+            -0.00019115869222977033,
+            0.00023782359501284267,
+            -0.9401114881038666
+          ],
+          "scale": 0.2740373573481548,
+          "bounds": [
+            -0.22422026097774506,
+            -0.11114278435707092,
+            0.1819801926612854,
+            0.17340674996376038
+          ],
+          "radius": 1.4253509044647217,
+          "static": false,
+          "geometry_change": 0.0014054658650435544
+        },
+        "dtgt": {
+          "file": "demo3/dtgt.bin.gz",
+          "frames": [
+            {
+              "offset": 0,
+              "count": 38045
+            },
+            {
+              "offset": 608720,
+              "count": 38059
+            },
+            {
+              "offset": 1217664,
+              "count": 38073
+            },
+            {
+              "offset": 1826832,
+              "count": 38073
+            },
+            {
+              "offset": 2436000,
+              "count": 38073
+            },
+            {
+              "offset": 3045168,
+              "count": 38073
+            },
+            {
+              "offset": 3654336,
+              "count": 38073
+            },
+            {
+              "offset": 4263504,
+              "count": 38073
+            },
+            {
+              "offset": 4872672,
+              "count": 38073
+            },
+            {
+              "offset": 5481840,
+              "count": 38073
+            },
+            {
+              "offset": 6091008,
+              "count": 38073
+            },
+            {
+              "offset": 6700176,
+              "count": 38069
+            },
+            {
+              "offset": 7309280,
+              "count": 38068
+            },
+            {
+              "offset": 7918368,
+              "count": 38057
+            },
+            {
+              "offset": 8527280,
+              "count": 38029
+            },
+            {
+              "offset": 9135744,
+              "count": 37955
+            },
+            {
+              "offset": 9743024,
+              "count": 37955
+            },
+            {
+              "offset": 10350304,
+              "count": 37955
+            },
+            {
+              "offset": 10957584,
+              "count": 37952
+            },
+            {
+              "offset": 11564816,
+              "count": 37948
+            }
+          ],
+          "center": [
+            -0.00019571768416870583,
+            0.00023653413405107238,
+            -0.9425464868545532
+          ],
+          "scale": 0.27392109441394485,
+          "bounds": [
+            -0.2261102795600891,
+            -0.11141709238290787,
+            0.18117369711399078,
+            0.17388060688972473
+          ],
+          "radius": 1.4281033277511597,
+          "static": false,
+          "geometry_change": 0.0010087984644259443
+        }
+      },
+      "fixed_view": {
+        "yaw": 0,
+        "pitch": 0
+      }
+    },
+    {
+      "id": 4,
+      "source_dataset": "DUT-VTUAV",
+      "source_scene": 21,
+      "video": "demo4/reference.webm",
+      "poster": "demo4/poster.webp",
+      "methods": {
+        "anysplat": {
+          "file": "demo4/anysplat.bin.gz",
+          "frames": [
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            }
+          ],
+          "center": [
+            -0.0008739698798024245,
+            0.00128974988376101,
+            -0.8638392686843872
+          ],
+          "scale": 0.26646434135967095,
+          "bounds": [
+            -0.8727084398269653,
+            -0.6989965438842773,
+            1.0263361930847168,
+            0.9116361737251282
+          ],
+          "radius": 1.392171025276184,
+          "static": true,
+          "geometry_change": 0.0
+        },
+        "nopo4d": {
+          "file": "demo4/nopo4d.bin.gz",
+          "frames": [
+            {
+              "offset": 0,
+              "count": 37551
+            },
+            {
+              "offset": 600816,
+              "count": 37771
+            },
+            {
+              "offset": 1205152,
+              "count": 37925
+            },
+            {
+              "offset": 1811952,
+              "count": 37995
+            },
+            {
+              "offset": 2419872,
+              "count": 38013
+            },
+            {
+              "offset": 3028080,
+              "count": 38045
+            },
+            {
+              "offset": 3636800,
+              "count": 38065
+            },
+            {
+              "offset": 4245840,
+              "count": 38067
+            },
+            {
+              "offset": 4854912,
+              "count": 38067
+            },
+            {
+              "offset": 5463984,
+              "count": 38067
+            },
+            {
+              "offset": 6073056,
+              "count": 38065
+            },
+            {
+              "offset": 6682096,
+              "count": 38046
+            },
+            {
+              "offset": 7290832,
+              "count": 37961
+            },
+            {
+              "offset": 7898208,
+              "count": 37841
+            },
+            {
+              "offset": 8503664,
+              "count": 37749
+            },
+            {
+              "offset": 9107648,
+              "count": 37569
+            },
+            {
+              "offset": 9708752,
+              "count": 37435
+            },
+            {
+              "offset": 10307712,
+              "count": 37301
+            },
+            {
+              "offset": 10904528,
+              "count": 37114
+            },
+            {
+              "offset": 11498352,
+              "count": 36798
+            }
+          ],
+          "center": [
+            -0.001464869805052573,
+            0.0014952803668642598,
+            -0.930227518081665
+          ],
+          "scale": 0.39137153169110533,
+          "bounds": [
+            -0.9815924167633057,
+            -0.5310219526290894,
+            1.0976804494857788,
+            0.614168107509613
+          ],
+          "radius": 1.2643611431121826,
+          "static": false,
+          "geometry_change": 0.001971899964088794
+        },
+        "dggt": {
+          "file": "demo4/dggt.bin.gz",
+          "frames": [
+            {
+              "offset": 0,
+              "count": 37714
+            },
+            {
+              "offset": 603424,
+              "count": 37866
+            },
+            {
+              "offset": 1209280,
+              "count": 37945
+            },
+            {
+              "offset": 1816400,
+              "count": 38010
+            },
+            {
+              "offset": 2424560,
+              "count": 38042
+            },
+            {
+              "offset": 3033232,
+              "count": 38060
+            },
+            {
+              "offset": 3642192,
+              "count": 38071
+            },
+            {
+              "offset": 4251328,
+              "count": 38072
+            },
+            {
+              "offset": 4860480,
+              "count": 38072
+            },
+            {
+              "offset": 5469632,
+              "count": 37891
+            },
+            {
+              "offset": 6075888,
+              "count": 37468
+            },
+            {
+              "offset": 6675376,
+              "count": 37272
+            },
+            {
+              "offset": 7271728,
+              "count": 37046
+            },
+            {
+              "offset": 7864464,
+              "count": 36768
+            },
+            {
+              "offset": 8452752,
+              "count": 36452
+            },
+            {
+              "offset": 9035984,
+              "count": 35884
+            },
+            {
+              "offset": 9610128,
+              "count": 35367
+            },
+            {
+              "offset": 10176000,
+              "count": 34761
+            },
+            {
+              "offset": 10732176,
+              "count": 34204
+            },
+            {
+              "offset": 11279440,
+              "count": 33586
+            }
+          ],
+          "center": [
+            -0.00040609100607492607,
+            0.0022250520866397006,
+            -0.9571737051010132
+          ],
+          "scale": 0.1378356685365565,
+          "bounds": [
+            -0.7542059421539307,
+            -0.444923460483551,
+            0.8104296326637268,
+            0.5201382040977478
+          ],
+          "radius": 1.308688998222351,
+          "static": false,
+          "geometry_change": 0.0029058120833082425
+        },
+        "dtgt": {
+          "file": "demo4/dtgt.bin.gz",
+          "frames": [
+            {
+              "offset": 0,
+              "count": 36961
+            },
+            {
+              "offset": 591376,
+              "count": 37460
+            },
+            {
+              "offset": 1190736,
+              "count": 37770
+            },
+            {
+              "offset": 1795056,
+              "count": 37946
+            },
+            {
+              "offset": 2402192,
+              "count": 38031
+            },
+            {
+              "offset": 3010688,
+              "count": 38070
+            },
+            {
+              "offset": 3619808,
+              "count": 38073
+            },
+            {
+              "offset": 4228976,
+              "count": 38073
+            },
+            {
+              "offset": 4838144,
+              "count": 38073
+            },
+            {
+              "offset": 5447312,
+              "count": 38009
+            },
+            {
+              "offset": 6055456,
+              "count": 37663
+            },
+            {
+              "offset": 6658064,
+              "count": 37244
+            },
+            {
+              "offset": 7253968,
+              "count": 36957
+            },
+            {
+              "offset": 7845280,
+              "count": 36573
+            },
+            {
+              "offset": 8430448,
+              "count": 36069
+            },
+            {
+              "offset": 9007552,
+              "count": 35203
+            },
+            {
+              "offset": 9570800,
+              "count": 35203
+            },
+            {
+              "offset": 10134048,
+              "count": 35203
+            },
+            {
+              "offset": 10697296,
+              "count": 35201
+            },
+            {
+              "offset": 11260512,
+              "count": 35189
+            }
+          ],
+          "center": [
+            -0.00043531141851981675,
+            0.002176197624671361,
+            -0.9564527869224548
+          ],
+          "scale": 0.13834477534311546,
+          "bounds": [
+            -0.7509461045265198,
+            -0.44148382544517517,
+            0.8087173700332642,
+            0.5238367915153503
+          ],
+          "radius": 1.3115816116333008,
+          "static": false,
+          "geometry_change": 0.0021894120885827878
+        }
+      },
+      "fixed_view": {
+        "yaw": -0.08,
+        "pitch": 0
+      }
+    },
+    {
+      "id": 5,
+      "source_dataset": "DUT-VTUAV",
+      "source_scene": 24,
+      "video": "demo5/reference.webm",
+      "poster": "demo5/poster.webp",
+      "methods": {
+        "anysplat": {
+          "file": "demo5/anysplat.bin.gz",
+          "frames": [
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 0,
+              "count": 38073
+            }
+          ],
+          "center": [
+            -0.0007569639551915858,
+            0.0011153298508832245,
+            -0.9178972244262695
+          ],
+          "scale": 0.3380165173772939,
+          "bounds": [
+            -0.6296459436416626,
+            -0.47681477665901184,
+            0.7543254494667053,
+            0.8226284384727478
+          ],
+          "radius": 1.2058496475219727,
+          "static": true,
+          "geometry_change": 0.0
+        },
+        "nopo4d": {
+          "file": "demo5/nopo4d.bin.gz",
+          "frames": [
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 609168,
+              "count": 38073
+            },
+            {
+              "offset": 1218336,
+              "count": 38073
+            },
+            {
+              "offset": 1827504,
+              "count": 38073
+            },
+            {
+              "offset": 2436672,
+              "count": 38073
+            },
+            {
+              "offset": 3045840,
+              "count": 38073
+            },
+            {
+              "offset": 3655008,
+              "count": 38073
+            },
+            {
+              "offset": 4264176,
+              "count": 38073
+            },
+            {
+              "offset": 4873344,
+              "count": 38073
+            },
+            {
+              "offset": 5482512,
+              "count": 38073
+            },
+            {
+              "offset": 6091680,
+              "count": 38073
+            },
+            {
+              "offset": 6700848,
+              "count": 38073
+            },
+            {
+              "offset": 7310016,
+              "count": 38073
+            },
+            {
+              "offset": 7919184,
+              "count": 38073
+            },
+            {
+              "offset": 8528352,
+              "count": 38073
+            },
+            {
+              "offset": 9137520,
+              "count": 38071
+            },
+            {
+              "offset": 9746656,
+              "count": 38070
+            },
+            {
+              "offset": 10355776,
+              "count": 38054
+            },
+            {
+              "offset": 10964640,
+              "count": 38019
+            },
+            {
+              "offset": 11572944,
+              "count": 37964
+            }
+          ],
+          "center": [
+            -0.0007643791110524936,
+            0.0008076613813606578,
+            -1.007178544998169
+          ],
+          "scale": 0.2069527253675876,
+          "bounds": [
+            -0.9829690456390381,
+            -0.5429165363311768,
+            1.0010864734649658,
+            0.6046278476715088
+          ],
+          "radius": 1.803534746170044,
+          "static": false,
+          "geometry_change": 0.0027592459367645817
+        },
+        "dggt": {
+          "file": "demo5/dggt.bin.gz",
+          "frames": [
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 609168,
+              "count": 38073
+            },
+            {
+              "offset": 1218336,
+              "count": 38073
+            },
+            {
+              "offset": 1827504,
+              "count": 38073
+            },
+            {
+              "offset": 2436672,
+              "count": 38073
+            },
+            {
+              "offset": 3045840,
+              "count": 38073
+            },
+            {
+              "offset": 3655008,
+              "count": 38073
+            },
+            {
+              "offset": 4264176,
+              "count": 38073
+            },
+            {
+              "offset": 4873344,
+              "count": 38073
+            },
+            {
+              "offset": 5482512,
+              "count": 38073
+            },
+            {
+              "offset": 6091680,
+              "count": 38073
+            },
+            {
+              "offset": 6700848,
+              "count": 38073
+            },
+            {
+              "offset": 7310016,
+              "count": 38073
+            },
+            {
+              "offset": 7919184,
+              "count": 38073
+            },
+            {
+              "offset": 8528352,
+              "count": 38073
+            },
+            {
+              "offset": 9137520,
+              "count": 38073
+            },
+            {
+              "offset": 9746688,
+              "count": 38073
+            },
+            {
+              "offset": 10355856,
+              "count": 38073
+            },
+            {
+              "offset": 10965024,
+              "count": 38073
+            },
+            {
+              "offset": 11574192,
+              "count": 38062
+            }
+          ],
+          "center": [
+            -0.00022333920001579334,
+            0.00027198265418382217,
+            -0.9286843538284302
+          ],
+          "scale": 0.3906340421243046,
+          "bounds": [
+            -0.19703292846679688,
+            -0.08425461500883102,
+            0.19852513074874878,
+            0.1549685001373291
+          ],
+          "radius": 1.2994284629821777,
+          "static": false,
+          "geometry_change": 0.0010700787645249684
+        },
+        "dtgt": {
+          "file": "demo5/dtgt.bin.gz",
+          "frames": [
+            {
+              "offset": 0,
+              "count": 38073
+            },
+            {
+              "offset": 609168,
+              "count": 38073
+            },
+            {
+              "offset": 1218336,
+              "count": 38073
+            },
+            {
+              "offset": 1827504,
+              "count": 38073
+            },
+            {
+              "offset": 2436672,
+              "count": 38073
+            },
+            {
+              "offset": 3045840,
+              "count": 38073
+            },
+            {
+              "offset": 3655008,
+              "count": 38073
+            },
+            {
+              "offset": 4264176,
+              "count": 38073
+            },
+            {
+              "offset": 4873344,
+              "count": 38073
+            },
+            {
+              "offset": 5482512,
+              "count": 38073
+            },
+            {
+              "offset": 6091680,
+              "count": 38073
+            },
+            {
+              "offset": 6700848,
+              "count": 38073
+            },
+            {
+              "offset": 7310016,
+              "count": 38073
+            },
+            {
+              "offset": 7919184,
+              "count": 38073
+            },
+            {
+              "offset": 8528352,
+              "count": 38073
+            },
+            {
+              "offset": 9137520,
+              "count": 38073
+            },
+            {
+              "offset": 9746688,
+              "count": 38073
+            },
+            {
+              "offset": 10355856,
+              "count": 38072
+            },
+            {
+              "offset": 10965008,
+              "count": 38068
+            },
+            {
+              "offset": 11574096,
+              "count": 38066
+            }
+          ],
+          "center": [
+            -0.00022478249625440712,
+            0.00027216751764647107,
+            -0.9304502010345459
+          ],
+          "scale": 0.38823245647168203,
+          "bounds": [
+            -0.19920118153095245,
+            -0.08479438722133636,
+            0.20030605792999268,
+            0.15559203922748566
+          ],
+          "radius": 1.2950856685638428,
+          "static": false,
+          "geometry_change": 0.0007551279966349795
+        }
+      },
+      "fixed_view": {
+        "yaw": 0,
+        "pitch": 0
+      }
+    }
+  ],
+  "displayed_frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ]
+}
