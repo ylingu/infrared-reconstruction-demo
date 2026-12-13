@@ -58,6 +58,9 @@
     referenceLoadedScene = referencePendingScene;
     drawReference();
   };
+  referenceImg.onerror = () => {
+    referencePendingScene = null;
+  };
   referenceImg.src = './assets/clouds-v2/scene17-reference.webp';
 
   const VERTEX_SHADER = `
@@ -283,7 +286,7 @@
     });
 
     const releasePointer = (event) => {
-      pointers.delete(event.pointerId);
+      if (!pointers.delete(event.pointerId)) return;
       if (pointers.size === 1) {
         const remaining = pointers.values().next().value;
         dragState = {
@@ -612,11 +615,11 @@
     const refFullPivotZ = sortedTrimmedMean(Float32Array.from(refMappedAll).sort(), 0.05, 0.95);
     const refRoiSorted = Float32Array.from(refMappedRoi).sort();
     // When an ROI spans a large foreground-vs-background depth discontinuity (IQR > 0.08),
-    // use the foreground quantile (p25) instead of the bimodal median so all methods pivot on the subject.
+    // use a lower foreground quantile (p15) instead of the bimodal median/p25 cliff so all methods pivot on the subject.
     const refRoiIQR = refRoiSorted.length >= 10
       ? sortedQuantile(refRoiSorted, 0.75) - sortedQuantile(refRoiSorted, 0.25)
       : 0;
-    const roiQuantile = refRoiIQR > 0.08 ? 0.25 : 0.5;
+    const roiQuantile = refRoiIQR > 0.08 ? 0.15 : 0.5;
     const sharedFullPivot = [0, 0, -refFullPivotZ];
 
     return rawStats.map((st, idx) => {

@@ -295,7 +295,7 @@
       draw();
     });
     const endDrag = (e) => {
-      pointers.delete(e.pointerId);
+      if (!pointers.delete(e.pointerId)) return;
       if (pointers.size === 1) {
         const remaining = pointers.values().next().value;
         drag = {
@@ -1026,9 +1026,9 @@
     if (renderSkipped) {
       video.pause();
       stopProgressLoop();
-    } else if (visible) {
+    } else {
       draw();
-      void playVideo();
+      if (visible) void playVideo();
     }
   });
 
