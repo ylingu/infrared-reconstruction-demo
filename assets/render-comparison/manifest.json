@@ -1,0 +1,185 @@
+{
+  "methods": [
+    "gt",
+    "PhysIR",
+    "AnySplat",
+    "NoPoSplat",
+    "NoPo4D",
+    "DGGT",
+    "DTGT"
+  ],
+  "selection": "Five selected qualitative cases across three datasets; all methods use archived same-frame full images. Not an aggregate evaluation.",
+  "inputs": [
+    0,
+    5,
+    10,
+    15
+  ],
+  "cases": [
+    {
+      "id": 1,
+      "dataset": "DUT-VTUAV",
+      "saved_scene": "scene2",
+      "original_scene": "scene2",
+      "frame": 7,
+      "images": {
+        "gt": "assets/render-comparison/demo1/gt.png",
+        "PhysIR": "assets/render-comparison/demo1/PhysIR.png",
+        "AnySplat": "assets/render-comparison/demo1/AnySplat.png",
+        "NoPoSplat": "assets/render-comparison/demo1/NoPoSplat.png",
+        "NoPo4D": "assets/render-comparison/demo1/NoPo4D.png",
+        "DGGT": "assets/render-comparison/demo1/DGGT.png",
+        "DTGT": "assets/render-comparison/demo1/DTGT.png"
+      },
+      "sha256": {
+        "gt": "38d37186b117ce2a159006891e1933de60f709f96f5df74adb6bfd736e221717",
+        "PhysIR": "f270c6ac1f0da5fed0e2b85d8170e74b7c391b142f7ba6eb1737a96808acee20",
+        "AnySplat": "8816808b963884a123d7d973328d05678b4ec567243f3e0e277d24b289f4e990",
+        "NoPoSplat": "e5d64a22f36ec67fdc794862a6d7d49e8794777be06da77b1dd1dd6079fe136b",
+        "NoPo4D": "6a76562357b2b839e1b187a9f49d1beb609b125c17b5c0e34b892f31a576976d",
+        "DGGT": "9b360a63e5113d57ba42b2a7a1ba3ea780757d9810cb0b5e304f58c9e520e15c",
+        "DTGT": "1ce20117ad099794c245ef45204b5fa2f03b430e1652c5a9a016ebc8793773a6"
+      },
+      "full_image_psnr": {
+        "PhysIR": 28.082017006390174,
+        "AnySplat": 26.231466379713247,
+        "NoPoSplat": 23.26659199126768,
+        "NoPo4D": 27.621136340460673,
+        "DGGT": 24.974970488791843,
+        "DTGT": 33.71231119504942
+      }
+    },
+    {
+      "id": 2,
+      "dataset": "DUT-VTUAV",
+      "saved_scene": "scene13",
+      "original_scene": "scene13",
+      "frame": 14,
+      "images": {
+        "gt": "assets/render-comparison/demo2/gt.png",
+        "PhysIR": "assets/render-comparison/demo2/PhysIR.png",
+        "AnySplat": "assets/render-comparison/demo2/AnySplat.png",
+        "NoPoSplat": "assets/render-comparison/demo2/NoPoSplat.png",
+        "NoPo4D": "assets/render-comparison/demo2/NoPo4D.png",
+        "DGGT": "assets/render-comparison/demo2/DGGT.png",
+        "DTGT": "assets/render-comparison/demo2/DTGT.png"
+      },
+      "sha256": {
+        "gt": "f88276ad094c46fe50c8d8bc535777698ea5f8273cd0a14e96121d3ed25b90fa",
+        "PhysIR": "93edf798413ad70b0d941c70563afb700af5fca1297bf211676025991c505373",
+        "AnySplat": "da66f267027c5bc01499ce044f62a0d6148a21e7208b5fa2624aa6b6c530fa77",
+        "NoPoSplat": "2eae1cbf43ee441d0f3a38197a31e18dc4908f838b55422eed22070a4408f3bc",
+        "NoPo4D": "23dd69a606643cb27e41f946351e4f1bf64628d76398cd18dacf302ad4d8a947",
+        "DGGT": "f4c7f5f0b929994b88aabab0872159d5302013a7bbbcb332d40fc80fd1638c77",
+        "DTGT": "4283851d8704504a35ca21fde65ae0aa56954b8bbcca1b777a159c7f699236a2"
+      },
+      "full_image_psnr": {
+        "PhysIR": 33.62628075369669,
+        "AnySplat": 30.852360931002902,
+        "NoPoSplat": 28.340438180107732,
+        "NoPo4D": 31.65634472012604,
+        "DGGT": 33.21162996574556,
+        "DTGT": 40.04660673372547
+      }
+    },
+    {
+      "id": 3,
+      "dataset": "Dynamic_LTR",
+      "saved_scene": "scene2",
+      "original_scene": "scene13",
+      "frame": 14,
+      "images": {
+        "gt": "assets/render-comparison/demo3/gt.png",
+        "PhysIR": "assets/render-comparison/demo3/PhysIR.png",
+        "AnySplat": "assets/render-comparison/demo3/AnySplat.png",
+        "NoPoSplat": "assets/render-comparison/demo3/NoPoSplat.png",
+        "NoPo4D": "assets/render-comparison/demo3/NoPo4D.png",
+        "DGGT": "assets/render-comparison/demo3/DGGT.png",
+        "DTGT": "assets/render-comparison/demo3/DTGT.png"
+      },
+      "sha256": {
+        "gt": "f9e077d042d259b896dc7cbaa3c52bd6bf524feda1576817ebf78579b2325796",
+        "PhysIR": "c2ab5dcb61041334e01978258e5f335081795e66c250f9ebef3fbfa91fa3c479",
+        "AnySplat": "f9b36c2e768a7edf1259bef16f868d148fe8c7f8fb74b0c88c70808ff3e4be16",
+        "NoPoSplat": "64a106eaa94abada3133a6331c5643427a48ea64cf677f35b41be6f535e104b7",
+        "NoPo4D": "f0628157b36c182fc6ac3fb37b574326f4878199a224f7afe7d39c14f78a39cc",
+        "DGGT": "0e47038b00a677db4831732184926a4d521a5b5096a2622d7e9cfa5cb849dfa5",
+        "DTGT": "2c6ac6f947b936c9f1f1669dc229381578ee4ade956c069780063fde808e2462"
+      },
+      "full_image_psnr": {
+        "PhysIR": 25.962743675903823,
+        "AnySplat": 20.8016178981992,
+        "NoPoSplat": 22.76434489268643,
+        "NoPo4D": 25.471851558080935,
+        "DGGT": 22.546824164932495,
+        "DTGT": 31.682038424979574
+      }
+    },
+    {
+      "id": 4,
+      "dataset": "Dynamic_LTR",
+      "saved_scene": "scene7",
+      "original_scene": "scene23",
+      "frame": 17,
+      "images": {
+        "gt": "assets/render-comparison/demo4/gt.png",
+        "PhysIR": "assets/render-comparison/demo4/PhysIR.png",
+        "AnySplat": "assets/render-comparison/demo4/AnySplat.png",
+        "NoPoSplat": "assets/render-comparison/demo4/NoPoSplat.png",
+        "NoPo4D": "assets/render-comparison/demo4/NoPo4D.png",
+        "DGGT": "assets/render-comparison/demo4/DGGT.png",
+        "DTGT": "assets/render-comparison/demo4/DTGT.png"
+      },
+      "sha256": {
+        "gt": "741d7e5ad603d581da1e748d030f8268c0f1ba7ce481c91e9b6f83a613c47847",
+        "PhysIR": "6cc6398e3ee42ab9761671c76dc7f1a0f1dfd1ce1c98bddffe606c17258506f7",
+        "AnySplat": "617aa617cb2640dce3a53216b902a8a5f950dafdc2a47172c975bc0c4a12728d",
+        "NoPoSplat": "cc3e7a8a438fe0c211ad32a72e5c5082eae1c32c8c9c7480c0d9388dc3154b78",
+        "NoPo4D": "e7217658019e536af240109a42e1b6d17bcbe5b0bad75fff6fdf1c28c3dc7553",
+        "DGGT": "aef3c09219e642f42f29b25bd5b84fce7932796a5efc93fb2e522e9072cbc3f5",
+        "DTGT": "06adfed022baf3ffa1feb72e62d1c971d2f7a62c2dbf0c958dbd2b48c029acae"
+      },
+      "full_image_psnr": {
+        "PhysIR": 23.46074653186691,
+        "AnySplat": 21.13825534148305,
+        "NoPoSplat": 20.610658941210502,
+        "NoPo4D": 22.18997724952345,
+        "DGGT": 21.585369921027002,
+        "DTGT": 26.68083697218714
+      }
+    },
+    {
+      "id": 5,
+      "dataset": "FLIR_ADAS",
+      "saved_scene": "scene14",
+      "original_scene": "scene14",
+      "frame": 17,
+      "images": {
+        "gt": "assets/render-comparison/demo5/gt.png",
+        "PhysIR": "assets/render-comparison/demo5/PhysIR.png",
+        "AnySplat": "assets/render-comparison/demo5/AnySplat.png",
+        "NoPoSplat": "assets/render-comparison/demo5/NoPoSplat.png",
+        "NoPo4D": "assets/render-comparison/demo5/NoPo4D.png",
+        "DGGT": "assets/render-comparison/demo5/DGGT.png",
+        "DTGT": "assets/render-comparison/demo5/DTGT.png"
+      },
+      "sha256": {
+        "gt": "0be7e29c1c9d1a7f3c28fa5df48c519be4bb028d06ac60d6bafc4a0785aba5b2",
+        "PhysIR": "a9e50ec90b89efc436e54846c62ee3c949c2ff4f46fe42cd123ab7de3455b3e6",
+        "AnySplat": "089cdaf64e81c9bca2adba62eeb217367ad83f5da13bad966a5f9ce86a647e00",
+        "NoPoSplat": "9d4048bf8e8a28926ed28623d21fcbff1cf7f4618a6efe82cd9678f1824d0862",
+        "NoPo4D": "de82ff8b9124c6b3cb42e46679c88f2465f7195754be1fa65d672222d063bb13",
+        "DGGT": "03bf93a299713f659ab141457f5239dc6f75adeb0f694d3b82f9e510c4066eb6",
+        "DTGT": "8e845eabcf5ebb77c38a8a0e05d9927ad1ac428add4e57e191ab532a8f803bb9"
+      },
+      "full_image_psnr": {
+        "PhysIR": 27.12279330478912,
+        "AnySplat": 26.73865020586824,
+        "NoPoSplat": 23.723369355620235,
+        "NoPo4D": 21.923801181242272,
+        "DGGT": 17.610899791565167,
+        "DTGT": 35.71170576428787
+      }
+    }
+  ]
+}

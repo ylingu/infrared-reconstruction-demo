@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F7F9FC">
-  <meta name="description" content="DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes — ICML 2027 draft project page with synchronized thermal sequences, 3D point cloud preview, qualitative comparisons, and quantitative benchmarks.">
+  <meta name="description" content="DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes — ICML 2027 project page featuring synchronized 20-frame 4D WebGL point clouds, linked 3D novel-view geometry comparisons, multi-method rendering split-wipes, ThermoInst dataset annotations, and quantitative benchmarks.">
   <title>DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23005BAC'/%3E%3Cpath d='M16 6L25 11V21L16 26L7 21V11L16 6Z' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23FF9E57'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
   <script src="./assets/scene17-cloud.js" defer></script>
   <script src="./viewer.js" defer></script>
+  <script src="./motion-viewer.js" defer></script>
+  <script src="./clouds-viewer.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body id="top">
@@ -17,50 +19,51 @@
 
   <div class="utility-bar">
     <div class="shell utility-inner">
-      <span class="draft-badge">ICML 2027 Draft · Anonymous Preview</span>
+      <span class="draft-badge">ICML 2027 · Anonymous Submission</span>
       <nav class="top-nav" aria-label="Page sections">
-        <a href="#reconstruction">Reconstruction</a>
         <a href="#abstract">Abstract</a>
+        <a href="#dynamic-4d">Dynamic 4D</a>
+        <a href="#clouds">3D Geometry</a>
+        <a href="#comparison">Rendering</a>
         <a href="#method">Method</a>
-        <a href="#comparison">Comparison</a>
         <a href="#results">Results</a>
-        <a href="#masks">Masks</a>
+        <a href="#thermoinst">ThermoInst</a>
+        <a href="#analysis">Analysis</a>
         <a href="#bibtex">BibTeX</a>
       </nav>
     </div>
   </div>
 
   <header class="shell paper-header" aria-labelledby="project-title">
-    <!-- Title synced from Overleaf DTGT(ICML2027); verify on camera-ready -->
     <h1 id="project-title">DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes</h1>
-    <!-- REPLACE: Final author list and affiliations once double-blind review ends -->
+    <!-- REPLACE: Final author list and affiliations once double-blind review concludes -->
     <ul class="paper-authors" aria-label="Authors">
       <li>Anonymous Authors</li>
     </ul>
     <ul class="paper-affiliations" aria-label="Affiliations">
-      <li>Double-Blind Submission · ICML&nbsp;2027&nbsp;Draft</li>
+      <li>Double-Blind Submission · ICML&nbsp;2027</li>
     </ul>
 
     <div class="hero-meta-bar">
       <nav class="paper-actions" aria-label="Paper resources">
-        <a class="btn btn-primary" href="#reconstruction">
+        <a class="btn btn-primary" href="#dynamic-4d">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M8 1.75L13.5 4.85V11.15L8 14.25L2.5 11.15V4.85L8 1.75Z"/>
             <path d="M2.5 4.85L8 7.95L13.5 4.85"/>
             <path d="M8 7.95V14.25"/>
           </svg>
-          <span>Interactive Demo</span>
+          <span>Interactive 4D Demo</span>
         </a>
-        <!-- REPLACE: Replace with <a class="btn btn-secondary" href="YOUR_PAPER_URL">Paper</a> when available -->
+        <!-- REPLACE: Link to camera-ready / arXiv PDF when publicly released -->
         <span class="btn btn-soon" aria-disabled="true">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 2.25H9.75L12.75 5.25V13.75H4C3.45 13.75 3 13.3 3 12.75V3.25C3 2.7 3.45 2.25 4 2.25Z"/>
             <path d="M9.5 2.25V5.5H12.75"/>
           </svg>
           <span>Paper</span>
-          <span class="soon-tag">Coming Soon</span>
+          <span class="soon-tag">Under Review</span>
         </span>
-        <!-- REPLACE: Replace with <a class="btn btn-secondary" href="YOUR_CODE_URL">Code</a> when available -->
+        <!-- REPLACE: Link to public code repository when released -->
         <span class="btn btn-soon" aria-disabled="true">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5.5 4.5L2 8L5.5 11.5"/>
@@ -70,6 +73,14 @@
           <span>Code</span>
           <span class="soon-tag">Coming Soon</span>
         </span>
+        <a class="btn btn-secondary" href="#thermoinst">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.25" y="2.75" width="11.5" height="10.5" rx="1.5"/>
+            <path d="M2.25 6.5H13.75"/>
+            <path d="M6.5 6.5V13.25"/>
+          </svg>
+          <span>ThermoInst</span>
+        </a>
         <a class="btn btn-secondary" href="#bibtex">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 4.5H12"/>
@@ -81,347 +92,690 @@
       </nav>
 
       <div class="hero-badges">
-        <!-- REPLACE: Update venue or preprint badge once finalized -->
-        <span class="meta-pill">ICML 2027 Draft · Under Review</span>
-        <span class="meta-pill mono-pill">ThermoInst · 428 Scenes</span>
+        <span class="meta-pill mono-pill">+2.06 / +1.72 / +2.89 dB PSNR</span>
+        <span class="meta-pill mono-pill">1.45 s · 926× Faster</span>
+        <span class="meta-pill mono-pill">ThermoInst · 34,320 Frames</span>
       </div>
     </div>
 
     <div class="tldr-box">
-      <!-- Summary grounded in Overleaf DTGT(ICML2027) Sec. 3-4 -->
-      <p><strong>TL;DR:</strong> Built on frozen VGGT camera and depth heads, <strong>DTGT</strong> reconstructs dynamic 4D thermal scenes in a single feed-forward pass (1.45 s on Dynamic_LTR) without input camera poses or test-time optimization, combining identity–geometry dynamic association (IGDA), trajectory-prior motion prediction (TPMP), and condition-guided Gaussian rendering (CGGR).</p>
+      <p><strong>TL;DR:</strong> Built on frozen VGGT camera and depth branches, <strong>DTGT</strong> reconstructs dynamic 4D thermal scenes from unposed videos in a single feed-forward pass (1.45 s on Dynamic_LTR, 926× faster than PhysIR-Splat) without per-scene optimization. Combining identity–geometry dynamic association (IGDA), trajectory-prior motion prediction (TPMP), condition-guided Gaussian rendering (CGGR), and the 34,320-frame <strong>ThermoInst</strong> dataset, DTGT surpasses the strongest competing method by +2.06, +1.72, and +2.89 dB PSNR on Dynamic_LTR, DUT-VTUAV, and FLIR_ADAS.</p>
     </div>
+
+    <figure class="paper-figure teaser-figure">
+      <button type="button" class="figure-enlarge-btn" data-enlarge="./assets/paper/teaser.webp"
+        data-caption="Figure 1: Qualitative comparison and PSNR vs. inference time (log scale) on Dynamic_LTR. DTGT improves PSNR by +2.06 dB over the strongest competing method, runs 926× faster than PhysIR-Splat, and gains +7.8 pp dynamic segmentation mIoU over fine-tuned DGGT*."
+        aria-label="Enlarge Figure 1 teaser comparison and speed-accuracy plot">
+        <img src="./assets/paper/teaser.webp" width="1963" height="584" alt="DTGT qualitative visual comparison against GT, AnySplat, PhysIR-Splat, and DGGT alongside PSNR versus log-scale inference time scatter plot">
+      </button>
+      <figcaption class="figure-caption-row">
+        <span class="figure-caption-text"><strong>Figure 1.</strong> Feed-forward dynamic thermal novel-view synthesis on Dynamic_LTR and PSNR vs. inference time (log scale). DTGT recovers crisp moving-pedestrian contours in 1.45 s without per-scene optimization.</span>
+        <button type="button" class="btn btn-compact figure-expand-action" data-enlarge="./assets/paper/teaser.webp"
+          data-caption="Figure 1: Qualitative comparison and PSNR vs. inference time (log scale) on Dynamic_LTR. DTGT improves PSNR by +2.06 dB over the strongest competing method, runs 926× faster than PhysIR-Splat, and gains +7.8 pp dynamic segmentation mIoU over fine-tuned DGGT*.">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.75 2.75H13.25V6.25"/>
+            <path d="M6.25 13.25H2.75V9.75"/>
+            <path d="M13.25 2.75L8.75 7.25"/>
+            <path d="M2.75 13.25L7.25 8.75"/>
+          </svg>
+          <span>Expand Figure</span>
+        </button>
+      </figcaption>
+    </figure>
   </header>
 
   <main id="main" class="shell">
-    <section id="reconstruction" class="content-section reconstruction" aria-labelledby="reconstruction-title">
-      <div class="section-heading">
-        <div>
-          <h2 id="reconstruction-title">Dynamic Point Cloud</h2>
-          <p class="section-summary">Pose-free dynamic thermal sequence from Dynamic_LTR paired with an interactive 3D point-cloud preview separating static scene geometry from moving emitters.</p>
-        </div>
-        <p class="meta-pill mono-pill">Dynamic_LTR / scene17</p>
-      </div>
-
-      <div class="hero-media">
-        <figure class="media-figure">
-          <figcaption class="figure-heading">
-            <span class="figure-title">Input Thermal Video</span>
-            <span class="figure-note">20 frames · 5 fps</span>
-          </figcaption>
-          <div class="frame thermal-frame">
-            <video id="source-video" src="./assets/scene17.mp4" poster="./assets/scene17.jpg"
-              autoplay loop muted playsinline aria-label="scene17 input thermal video"></video>
-          </div>
-        </figure>
-
-        <figure class="media-figure">
-          <figcaption class="figure-heading">
-            <span class="figure-title">Interactive 3D Point Cloud</span>
-            <span class="figure-note notice-note">Approximate Geometry Preview</span>
-          </figcaption>
-          <div class="frame cloud-frame">
-            <canvas id="point-cloud" tabindex="0" aria-label="Interactive dynamic 3D point cloud"
-              aria-describedby="cloud-help">Enable Canvas in a modern browser to inspect the 3D point cloud.</canvas>
-
-            <div class="cloud-toolbar" role="group" aria-label="Camera view presets">
-              <button type="button" class="hud-btn" data-preset="default" aria-pressed="true">Default</button>
-              <button type="button" class="hud-btn" data-preset="top" aria-pressed="false">Top</button>
-              <button type="button" class="hud-btn" data-preset="front" aria-pressed="false">Front</button>
-              <button type="button" class="hud-btn" id="reset-view" aria-label="Reset camera view">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M3 7.5A5 5 0 1 1 4.5 11.5"/>
-                  <path d="M3 3.75V7.5H6.75"/>
-                </svg>
-                <span>Reset</span>
-              </button>
-            </div>
-
-            <div class="cloud-layers" role="group" aria-label="Point cloud layer filter">
-              <button type="button" class="hud-btn" data-layer="all" aria-pressed="true">All</button>
-              <button type="button" class="hud-btn" data-layer="structure" aria-pressed="false">
-                <i class="legend-dot structure-dot" aria-hidden="true"></i>
-                <span>Static Structure</span>
-              </button>
-              <button type="button" class="hud-btn" data-layer="motion" aria-pressed="false">
-                <i class="legend-dot motion-dot" aria-hidden="true"></i>
-                <span>Dynamic Motion</span>
-              </button>
-            </div>
-          </div>
-        </figure>
-      </div>
-
-      <div class="transport" id="reconstruction-controls" role="group" aria-label="Video and point cloud synchronized playback" data-frame-rate="5">
-        <button type="button" class="play-button" data-play aria-controls="source-video point-cloud" data-playing="false">
-          <svg class="icon-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M4.25 2.75L13 8L4.25 13.25V2.75Z"/>
-          </svg>
-          <svg class="icon-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <rect x="3.5" y="2.75" width="3.2" height="10.5" rx="0.8"/>
-            <rect x="9.3" y="2.75" width="3.2" height="10.5" rx="0.8"/>
-          </svg>
-          <span data-play-label>Play</span>
-        </button>
-        <div class="step-group">
-          <button type="button" class="step-button" data-step="-1" aria-label="Previous frame">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10 3.5L5.5 8L10 12.5"/>
-            </svg>
-          </button>
-          <button type="button" class="step-button" data-step="1" aria-label="Next frame">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 3.5L10.5 8L6 12.5"/>
-            </svg>
-          </button>
-        </div>
-        <input type="range" min="0" max="20" value="0" step="any" data-seek aria-label="Reconstruction timeline frame">
-        <output data-position aria-live="off">00 / 19</output>
-      </div>
-      <p class="media-hint" id="cloud-help">Drag to orbit · Scroll or pinch to zoom · Double-click canvas or press R / 0 to reset · Arrow keys and +/- supported.</p>
-      <p class="media-error" id="source-error" role="status" hidden>Failed to load the thermal sequence. Reload the page or verify local media files.</p>
-    </section>
-
-    <section id="abstract" class="content-section" aria-labelledby="abstract-title">
+    <!-- Section 1: Verbatim Abstract -->
+    <section id="abstract" class="content-section abstract-section" aria-labelledby="abstract-title">
       <div class="abstract-split">
         <div class="abstract-aside">
           <h2 id="abstract-title">Abstract</h2>
           <ul class="keyword-list" aria-label="Research keywords">
             <li>Feed-Forward 4D Thermal</li>
+            <li>Pose-Free Reconstruction</li>
             <li>IGDA · TPMP · CGGR</li>
             <li>ThermoInst (34,320 Frames)</li>
           </ul>
         </div>
         <div>
-          <!-- REPLACE: Overleaf example_paper.tex \begin{abstract} still holds ICML template placeholder; replace with final verbatim abstract once drafted -->
           <p class="abstract-body">
-            Reconstructing dynamic 4D scenes from monocular thermal infrared sequences is challenging because weak spatial texture, boundary diffusion, and unposed moving targets degrade feature correspondence and per-scene optimization. We propose <strong>DTGT</strong>, a feed-forward framework built on frozen VGGT camera and depth heads that reconstructs dynamic thermal scenes in a single pass (1.45 s on Dynamic_LTR) without input camera poses or test-time optimization. DTGT couples identity–geometry dynamic association (IGDA) via Hungarian matching and pixel-level membership refinement, trajectory-prior-guided spatiotemporal motion prediction (TPMP) combining PCHIP center priors with weighted least-squares local velocity fields, and condition-guided Gaussian rendering (CGGR) with bounded residual refinement (&gamma; = 0.2). Supported by the newly curated <strong>ThermoInst</strong> dataset (428 scenes, 1,716 clips, 34,320 annotated frames), DTGT achieves 27.97 / 28.84 / 30.92 PSNR on Dynamic_LTR, DUT-VTUAV, and FLIR_ADAS alongside 84.88 IoU<sub>all</sub> and 67.43 IoU<sub>held-out</sub> for dynamic object segmentation.
+            Thermal 4D reconstruction supports dynamic scene perception under low-light conditions. Existing thermal reconstruction methods often rely on per-scene optimization, while feed-forward models developed for visible-light scenes struggle with the sparse texture and similar object signatures of thermal imagery. To address these limitations, we propose <strong>DTGT</strong>, a feed-forward framework for 4D reconstruction from unposed thermal videos. DTGT first establishes cross-frame associations of moving objects by combining identity and 3D geometric cues. It then uses object trajectories and bidirectional surface correspondences to predict motion at unobserved times. Finally, it transports dynamic Gaussians to the target time and refines the novel-view rendering. To support dynamic association learning, we construct <strong>ThermoInst</strong>, which provides instance masks and cross-frame identity annotations for 34,320 thermal frames. On Dynamic LTR, DUT-VTUAV, and FLIR ADAS, DTGT requires no per-scene optimization and improves PSNR over the strongest competing method on each dataset by 2.06, 1.72, and 2.89 dB, respectively.
           </p>
         </div>
       </div>
     </section>
 
-    <section id="method" class="content-section" aria-labelledby="method-title">
+    <!-- Section 2: Synchronized Dynamic 4D Point Cloud Viewer (All 5 Clips) -->
+    <section id="dynamic-4d" class="content-section" aria-labelledby="dynamic-4d-title">
       <div class="section-heading">
         <div>
-          <h2 id="method-title">Method Overview</h2>
-          <p class="section-summary">Frozen VGGT camera and depth backbone paired with three learnable heads: IGDA, TPMP, and CGGR.</p>
+          <h2 id="dynamic-4d-title">Dynamic 4D Reconstruction</h2>
+          <p class="section-summary">Synchronized 20-frame WebGL 4D point-cloud playback across five aerial thermal sequences (DUT-VTUAV). Only four frames (00, 05, 10, 15) are given as unposed model inputs; all remaining timestamps are synthesized in a single feed-forward pass.</p>
         </div>
-        <span class="meta-pill notice-pill">Schematic · Pending Fig. 1</span>
+        <span class="meta-pill mono-pill" id="motion-label">Clip 1 · DUT-VTUAV Scene 06</span>
       </div>
 
-      <!-- REPLACE: Replace with exported Fig. 1 (fig:overview) once created in Overleaf -->
-      <figure class="method-figure">
-        <div class="method-diagram-scroll">
-          <svg class="method-diagram" viewBox="0 0 920 196" role="img" aria-label="DTGT feed-forward pipeline diagram: Frozen VGGT backbone to IGDA Head to TPMP Head to CGGR Head">
-            <defs>
-              <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 1 2 L 8 5 L 1 8 z" fill="#005BAC"/>
-              </marker>
-            </defs>
+      <div class="thumb-strip" role="group" aria-label="Select dynamic 4D thermal clip">
+        <button type="button" class="thumb-btn" data-motion-demo="3" aria-pressed="true">
+          <img src="./assets/motion/demo3/poster.webp" alt="" loading="lazy">
+          <span class="thumb-title">Clip 1 · Scene 06</span>
+          <span class="thumb-meta">DUT-VTUAV · 20 f</span>
+        </button>
+        <button type="button" class="thumb-btn" data-motion-demo="4" aria-pressed="false">
+          <img src="./assets/motion/demo4/poster.webp" alt="" loading="lazy">
+          <span class="thumb-title">Clip 2 · Scene 21</span>
+          <span class="thumb-meta">DUT-VTUAV · 20 f</span>
+        </button>
+        <button type="button" class="thumb-btn" data-motion-demo="5" aria-pressed="false">
+          <img src="./assets/motion/demo5/poster.webp" alt="" loading="lazy">
+          <span class="thumb-title">Clip 3 · Scene 24</span>
+          <span class="thumb-meta">DUT-VTUAV · 20 f</span>
+        </button>
+        <button type="button" class="thumb-btn" data-motion-demo="1" aria-pressed="false">
+          <img src="./assets/motion/demo1/poster.webp" alt="" loading="lazy">
+          <span class="thumb-title">Clip 4 · Scene 03</span>
+          <span class="thumb-meta">DUT-VTUAV · 20 f</span>
+        </button>
+        <button type="button" class="thumb-btn" data-motion-demo="2" aria-pressed="false">
+          <img src="./assets/motion/demo2/poster.webp" alt="" loading="lazy">
+          <span class="thumb-title">Clip 5 · Scene 04</span>
+          <span class="thumb-meta">DUT-VTUAV · 20 f</span>
+        </button>
+      </div>
 
-            <!-- Stage 1: Frozen VGGT -->
-            <rect x="12" y="24" width="196" height="142" rx="8" fill="#F7F9FC" stroke="#BCCCE0" stroke-width="1.5"/>
-            <rect x="28" y="42" width="164" height="46" rx="4" fill="#0D1720"/>
-            <path d="M40 73 L72 56 L104 66 L138 53 L178 72" fill="none" stroke="#6EC8BD" stroke-width="2"/>
-            <circle cx="128" cy="63" r="6" fill="#FF9E57"/>
-            <text x="28" y="116" fill="#17263B" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="600">Frozen VGGT</text>
-            <text x="28" y="140" fill="#4B5B70" font-family="IBM Plex Mono, monospace" font-size="14">Camera &amp; depth</text>
-
-            <line x1="208" y1="95" x2="244" y2="95" stroke="#005BAC" stroke-width="2" marker-end="url(#arrow-head)"/>
-
-            <!-- Stage 2: IGDA Head -->
-            <rect x="248" y="24" width="196" height="142" rx="8" fill="#F7F9FC" stroke="#BCCCE0" stroke-width="1.5"/>
-            <rect x="264" y="42" width="78" height="46" rx="4" fill="#101E28" stroke="#6EC8BD" stroke-width="1.25"/>
-            <text x="303" y="70" text-anchor="middle" fill="#E1EDEF" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="500">Static</text>
-            <rect x="350" y="42" width="78" height="46" rx="4" fill="#101E28" stroke="#FF9E57" stroke-width="1.25"/>
-            <text x="389" y="70" text-anchor="middle" fill="#E1EDEF" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="500">Instance</text>
-            <text x="264" y="116" fill="#17263B" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="600">IGDA Head</text>
-            <text x="264" y="140" fill="#4B5B70" font-family="IBM Plex Mono, monospace" font-size="14">DPT + Hungarian</text>
-
-            <line x1="444" y1="95" x2="480" y2="95" stroke="#005BAC" stroke-width="2" marker-end="url(#arrow-head)"/>
-
-            <!-- Stage 3: TPMP Head -->
-            <rect x="484" y="24" width="196" height="142" rx="8" fill="#EAF3FC" stroke="#005BAC" stroke-width="1.5"/>
-            <circle cx="540" cy="65" r="14" fill="#0D1720" stroke="#6EC8BD" stroke-width="1.5"/>
-            <circle cx="582" cy="65" r="14" fill="#0D1720" stroke="#009BDE" stroke-width="1.5"/>
-            <circle cx="624" cy="65" r="14" fill="#0D1720" stroke="#FF9E57" stroke-width="1.5"/>
-            <text x="500" y="116" fill="#17263B" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="600">TPMP Head</text>
-            <text x="500" y="140" fill="#003DA6" font-family="IBM Plex Mono, monospace" font-size="14">PCHIP + WLS field</text>
-
-            <line x1="680" y1="95" x2="716" y2="95" stroke="#005BAC" stroke-width="2" marker-end="url(#arrow-head)"/>
-
-            <!-- Stage 4: CGGR Head -->
-            <rect x="720" y="24" width="188" height="142" rx="8" fill="#F7F9FC" stroke="#BCCCE0" stroke-width="1.5"/>
-            <rect x="736" y="42" width="156" height="46" rx="4" fill="#0D1720"/>
-            <rect x="752" y="53" width="52" height="24" rx="3" fill="none" stroke="#6EC8BD" stroke-width="1.5"/>
-            <rect x="822" y="53" width="52" height="24" rx="3" fill="none" stroke="#FF9E57" stroke-width="1.5"/>
-            <text x="736" y="116" fill="#17263B" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="600">CGGR Head</text>
-            <text x="736" y="140" fill="#4B5B70" font-family="IBM Plex Mono, monospace" font-size="14">4DGS + FCN (γ=0.2)</text>
-          </svg>
+      <div id="motion-viewer" class="optical-stage-wrap">
+        <div class="viewer-bar">
+          <div class="viewer-bar-left">
+            <span class="frame-kind-chip is-input-frame" id="motion-frame-kind">Input Frame</span>
+            <span class="viewer-status" id="motion-status" role="status" aria-live="polite"></span>
+          </div>
+          <div class="viewer-bar-right">
+            <button type="button" class="btn btn-compact" id="motion-toggle-anysplat" aria-pressed="false">
+              <span>+ AnySplat (Static)</span>
+            </button>
+            <button type="button" class="btn btn-compact" id="motion-reset-view">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7.5A5 5 0 1 1 4.5 11.5"/>
+                <path d="M3 3.75V7.5H6.75"/>
+              </svg>
+              <span>Reset View</span>
+            </button>
+          </div>
         </div>
-        <figcaption class="method-caption">
-          <strong>Schematic (Pending Fig. 1):</strong> DTGT freezes VGGT camera and depth prediction heads and trains three specialized heads in staged fashion: IGDA for cross-frame dynamic instance association, TPMP for trajectory-prior velocity prediction, and CGGR for condition-guided 4D Gaussian rendering.
-        </figcaption>
-      </figure>
 
-      <div class="method-stages">
-        <div class="stage-item">
-          <h3>IGDA · Dynamic Association</h3>
-          <p>A shared DPT decoder predicts dynamic probability maps and unit-normalized identity embeddings, linking instances via 3D-consistent Hungarian matching and an MLP membership refinement head for merged regions.</p>
+        <div id="motion-grid" class="motion-quad">
+          <figure class="media-figure">
+            <figcaption class="figure-heading">
+              <span class="figure-title">Reference Thermal Video</span>
+              <span class="role-badge is-reference">Reference · 5 fps</span>
+            </figcaption>
+            <div class="frame frame-16-9">
+              <video id="motion-video" muted loop playsinline preload="metadata" poster="./assets/motion/demo3/poster.webp"
+                aria-label="20-frame reference thermal video"></video>
+            </div>
+          </figure>
+
+          <figure class="media-figure is-ours-panel">
+            <figcaption class="figure-heading">
+              <span class="figure-title">DTGT</span>
+              <span class="role-badge is-ours-badge">Ours · 4D Surface</span>
+            </figcaption>
+            <div class="frame frame-16-9">
+              <canvas data-motion-method="dtgt" tabindex="0"
+                aria-label="DTGT animated 4D point cloud. Drag or use arrow keys to tilt; plus or minus to zoom."></canvas>
+            </div>
+          </figure>
+
+          <figure class="media-figure">
+            <figcaption class="figure-heading">
+              <span class="figure-title">NoPo4D</span>
+              <span class="role-badge is-baseline">Baseline · 4D</span>
+            </figcaption>
+            <div class="frame frame-16-9">
+              <canvas data-motion-method="nopo4d" tabindex="0"
+                aria-label="NoPo4D animated 4D point cloud. Drag or use arrow keys to tilt; plus or minus to zoom."></canvas>
+            </div>
+          </figure>
+
+          <figure class="media-figure">
+            <figcaption class="figure-heading">
+              <span class="figure-title">DGGT</span>
+              <span class="role-badge is-baseline">Baseline · 4D</span>
+            </figcaption>
+            <div class="frame frame-16-9">
+              <canvas data-motion-method="dggt" tabindex="0"
+                aria-label="DGGT animated 4D point cloud. Drag or use arrow keys to tilt; plus or minus to zoom."></canvas>
+            </div>
+          </figure>
+
+          <figure class="media-figure" id="motion-card-anysplat" hidden>
+            <figcaption class="figure-heading">
+              <span class="figure-title">AnySplat</span>
+              <span class="role-badge is-baseline">Static Baseline</span>
+            </figcaption>
+            <div class="frame frame-16-9">
+              <canvas data-motion-method="anysplat" tabindex="0"
+                aria-label="AnySplat static 3D point cloud baseline."></canvas>
+            </div>
+          </figure>
         </div>
-        <div class="stage-item">
-          <h3>TPMP · Motion Prediction</h3>
-          <p>Anchors each object to a PCHIP center trajectory prior and solves a shared local velocity field in closed form via regularized weighted least squares over bidirectional surface correspondences.</p>
+
+        <div class="transport" role="group" aria-label="Dynamic 4D synchronized playback">
+          <button type="button" class="play-button" id="motion-play" data-playing="false" disabled aria-controls="motion-video">
+            <svg class="icon-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M4.25 2.75L13 8L4.25 13.25V2.75Z"/>
+            </svg>
+            <svg class="icon-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="3.5" y="2.75" width="3.2" height="10.5" rx="0.8"/>
+              <rect x="9.3" y="2.75" width="3.2" height="10.5" rx="0.8"/>
+            </svg>
+            <span data-play-label>Play</span>
+          </button>
+          <div class="step-group">
+            <button type="button" class="step-button" data-motion-step="-1" disabled aria-label="Previous 4D frame">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3.5L5.5 8L10 12.5"/>
+              </svg>
+            </button>
+            <button type="button" class="step-button" data-motion-step="1" disabled aria-label="Next 4D frame">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 3.5L10.5 8L6 12.5"/>
+              </svg>
+            </button>
+          </div>
+          <div class="slider-track-wrap">
+            <input type="range" id="motion-timeline" min="0" max="20" value="0" step="any" disabled
+              aria-label="Dynamic 4D timeline frame">
+            <div class="input-tick-row" aria-hidden="true">
+              <span style="left: 0%">00</span>
+              <span style="left: 25%">05</span>
+              <span style="left: 50%">10</span>
+              <span style="left: 75%">15</span>
+            </div>
+          </div>
+          <output id="motion-frame" aria-live="off">00 / 19</output>
         </div>
-        <div class="stage-item">
-          <h3>CGGR · Gaussian Rendering</h3>
-          <p>Decodes per-pixel 4D Gaussians transported by TPMP and applies a lightweight FCN conditional refinement head (&gamma; = 0.2) conditioned on initial render, nearest frame, opacity, depth, and time offset.</p>
-        </div>
+
+        <p class="media-hint">
+          Protocol: Time-indexed visible surfaces back-projected from expected rendered depth at each model's fixed predicted camera (t = 7), uniform stride 2, α &gt; 0.05, prior to image-only refinement. Drag any 3D canvas to tilt slightly or scroll to zoom; ticks mark input frames (00, 05, 10, 15). DGGT holds its final dynamic state after frame 15.
+        </p>
+        <p class="media-error" id="motion-error" role="status" hidden></p>
       </div>
     </section>
 
-    <section id="comparison" class="content-section" aria-labelledby="comparison-title">
+    <!-- Section 3: Linked 4-Method Novel-View 3D Point Clouds (All 9 Scenes across 3 Datasets) -->
+    <section id="clouds" class="content-section" aria-labelledby="clouds-title">
       <div class="section-heading">
         <div>
-          <h2 id="comparison-title">2D Qualitative Comparison</h2>
-          <p class="section-summary">Dynamic_LTR (scene17) interpolated timestamps. Ground Truth is labeled Reference; DGGT and PhysIR remain Baseline methods.</p>
+          <h2 id="clouds-title">Novel-View 3D Point Clouds</h2>
+          <p class="section-summary">Interactive linked-camera 3D surface comparison across nine held-out target frames from DUT-VTUAV, Dynamic_LTR, and FLIR_ADAS. Drag any model viewport to orbit all four reconstructions together without cross-method alignment or ICP.</p>
         </div>
+        <span class="meta-pill mono-pill" id="cloud-active-label">DUT-VTUAV · Scene 17 · Frame 14</span>
       </div>
 
       <div class="compare-controls-bar">
-        <div class="segmented-group" role="group" aria-label="Select DGGT baseline method">
-          <button type="button" class="seg-btn" data-baseline="tapip3d" aria-pressed="true">DGGT + TAPIP3D</button>
-          <button type="button" class="seg-btn" data-baseline="rife" aria-pressed="false">DGGT + RIFE</button>
+        <div class="segmented-group" role="group" aria-label="Filter 3D point-cloud scenes by dataset">
+          <button type="button" class="seg-btn" data-cloud-filter="featured" aria-pressed="true">Featured (5)</button>
+          <button type="button" class="seg-btn" data-cloud-filter="all" aria-pressed="false">All Scenes (9)</button>
+          <button type="button" class="seg-btn" data-cloud-filter="DUT-VTUAV" aria-pressed="false">DUT-VTUAV (3)</button>
+          <button type="button" class="seg-btn" data-cloud-filter="Dynamic-LTR" aria-pressed="false">Dynamic_LTR (3)</button>
+          <button type="button" class="seg-btn" data-cloud-filter="FLIR-ADAS" aria-pressed="false">FLIR_ADAS (3)</button>
         </div>
-        <div class="segmented-group" role="group" aria-label="Comparison view mode">
-          <button type="button" class="seg-btn" data-view-mode="side" aria-pressed="true">Side-by-Side</button>
-          <button type="button" class="seg-btn" data-view-mode="wipe" aria-pressed="false">Split Wipe</button>
+        <span class="viewer-status" id="cloud-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div id="cloud-scenes" class="thumb-strip" role="group" aria-label="Select 3D point-cloud scene"></div>
+
+      <div id="clouds-viewer" class="optical-stage-wrap">
+        <div class="viewer-bar cloud-controls-bar">
+          <div class="viewer-bar-left">
+            <div class="segmented-group segmented-compact" role="group" aria-label="Viewport framing">
+              <button type="button" class="seg-btn" data-cloud-view="detail" aria-pressed="true">Detail ROI</button>
+              <button type="button" class="seg-btn" data-cloud-view="full" aria-pressed="false">Full Scene</button>
+            </div>
+            <div class="segmented-group segmented-compact" role="group" aria-label="Point cloud color source">
+              <button type="button" class="seg-btn" data-cloud-color="model" aria-pressed="true">Model Color</button>
+              <button type="button" class="seg-btn" data-cloud-color="reference" aria-pressed="false">Reference Color</button>
+            </div>
+          </div>
+          <div class="viewer-bar-right">
+            <label class="inline-range-field" for="cloud-size">
+              <span>Point Size</span>
+              <input type="range" id="cloud-size" min="1" max="4" step="0.25" value="2">
+              <output id="cloud-size-value" for="cloud-size">2.00×</output>
+            </label>
+            <button type="button" class="btn btn-compact" id="cloud-reset">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7.5A5 5 0 1 1 4.5 11.5"/>
+                <path d="M3 3.75V7.5H6.75"/>
+              </svg>
+              <span>Reset View</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="clouds-bench">
+          <aside class="clouds-ref-col">
+            <figure class="media-figure">
+              <figcaption class="figure-heading">
+                <span class="figure-title">Target Reference</span>
+                <span class="role-badge is-reference">Fixed GT</span>
+              </figcaption>
+              <div class="frame frame-cloud-ref">
+                <canvas id="cloud-reference" role="img" aria-label="Fixed target reference image"></canvas>
+              </div>
+            </figure>
+            <dl class="spec-list">
+              <div class="spec-row"><dt>Dataset</dt><dd id="cloud-meta-dataset">DUT-VTUAV</dd></div>
+              <div class="spec-row"><dt>Input Frames</dt><dd>00, 05, 10, 15</dd></div>
+              <div class="spec-row"><dt>Target View</dt><dd id="cloud-meta-target">Frame 14 (held-out)</dd></div>
+              <div class="spec-row"><dt>Points / Method</dt><dd id="cloud-meta-points">38,061–38,073</dd></div>
+            </dl>
+          </aside>
+
+          <div class="clouds-quad">
+            <figure class="media-figure">
+              <figcaption class="figure-heading">
+                <span class="figure-title">AnySplat</span>
+                <span class="role-badge is-baseline">Static Baseline</span>
+              </figcaption>
+              <div class="frame frame-cloud-cell">
+                <canvas data-cloud-method="anysplat" tabindex="0"
+                  aria-label="AnySplat interactive 3D point cloud. Drag to orbit, Shift-drag to pan, scroll to zoom."></canvas>
+              </div>
+            </figure>
+
+            <figure class="media-figure">
+              <figcaption class="figure-heading">
+                <span class="figure-title">NoPo4D</span>
+                <span class="role-badge is-baseline">Baseline · 4D</span>
+              </figcaption>
+              <div class="frame frame-cloud-cell">
+                <canvas data-cloud-method="nopo4d" tabindex="0"
+                  aria-label="NoPo4D interactive 3D point cloud. Drag to orbit, Shift-drag to pan, scroll to zoom."></canvas>
+              </div>
+            </figure>
+
+            <figure class="media-figure">
+              <figcaption class="figure-heading">
+                <span class="figure-title">DGGT</span>
+                <span class="role-badge is-baseline">Baseline · 4D</span>
+              </figcaption>
+              <div class="frame frame-cloud-cell">
+                <canvas data-cloud-method="dggt" tabindex="0"
+                  aria-label="DGGT interactive 3D point cloud. Drag to orbit, Shift-drag to pan, scroll to zoom."></canvas>
+              </div>
+            </figure>
+
+            <figure class="media-figure is-ours-panel">
+              <figcaption class="figure-heading">
+                <span class="figure-title">DTGT</span>
+                <span class="role-badge is-ours-badge">Ours · 4D</span>
+              </figcaption>
+              <div class="frame frame-cloud-cell">
+                <canvas data-cloud-method="dtgt" tabindex="0"
+                  aria-label="DTGT interactive 3D point cloud. Drag to orbit, Shift-drag to pan, scroll to zoom."></canvas>
+              </div>
+            </figure>
+          </div>
+        </div>
+
+        <p class="media-hint">
+          Drag to orbit · Shift-drag or right-drag to pan · Scroll or pinch to zoom · Double-click or press R / 0 to reset · Arrow keys &amp; + / &minus; supported. Model colors precede conditional image refinement; reference image is never an inference input.
+        </p>
+        <p class="media-error" id="cloud-error" role="status" hidden></p>
+      </div>
+    </section>
+
+    <!-- Section 4: Novel-View Synthesis & 2D Qualitative Comparisons -->
+    <section id="comparison" class="content-section" aria-labelledby="comparison-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="comparison-title">Novel-View Synthesis &amp; 2D Comparisons</h2>
+          <p class="section-summary">Compare DTGT against six competing methods on held-out frames across three benchmarks, scrub a full 20-frame Dynamic_LTR sequence distinguishing observed inputs from held-out targets, or inspect scene17 baseline interpolations.</p>
         </div>
       </div>
 
-      <div id="comparison-side">
-        <div class="compare-grid" aria-label="Side-by-side interpolated frame comparison">
-          <figure class="media-figure compare-card">
-            <div class="frame still-frame">
-              <img id="compare-reference" src="./assets/compare/reference/00001.png" alt="Frame 01 · Reference Ground Truth">
-            </div>
-            <figcaption class="strip-caption">
-              <span>Ground Truth</span>
-              <span class="role-badge is-reference">Reference</span>
-            </figcaption>
-          </figure>
-
-          <figure class="media-figure compare-card">
-            <div class="frame still-frame">
-              <img id="compare-baseline" src="./assets/compare/tapip3d/00001.png" alt="Frame 01 · Baseline DGGT + TAPIP3D">
-            </div>
-            <figcaption class="strip-caption">
-              <span id="baseline-caption">DGGT + TAPIP3D</span>
-              <span class="role-badge is-baseline">Baseline</span>
-            </figcaption>
-          </figure>
-
-          <figure class="media-figure compare-card">
-            <div class="frame still-frame">
-              <img id="compare-physir" src="./assets/compare/physir/00001.png" alt="Frame 01 · Baseline PhysIR (Default TI)">
-            </div>
-            <figcaption class="strip-caption">
-              <span>PhysIR (Default TI)</span>
-              <span class="role-badge is-baseline">Baseline</span>
-            </figcaption>
-          </figure>
-
-          <!-- REPLACE: Insert DTGT (Ours) comparison figure card here once scene17 2D renders are exported:
-          <figure class="media-figure compare-card is-ours">
-            <div class="frame still-frame">
-              <img id="compare-ours" src="./assets/compare/dtgt/00001.png" alt="Frame 01 · DTGT (Ours)">
-            </div>
-            <figcaption class="strip-caption">
-              <span>DTGT (Ours)</span>
-              <span class="role-badge is-ours-badge">Ours</span>
-            </figcaption>
-          </figure>
-          -->
+      <div class="results-toolbar">
+        <div class="segmented-group" role="tablist" aria-label="2D qualitative comparison mode">
+          <button type="button" class="seg-btn" id="tab-comp-multi" role="tab" aria-selected="true" aria-controls="panel-comp-multi" data-comp-tab="multi">Held-Out Multi-Method Wipe (5 Cases)</button>
+          <button type="button" class="seg-btn" id="tab-comp-seq20" role="tab" aria-selected="false" aria-controls="panel-comp-seq20" data-comp-tab="seq20" tabindex="-1">20-Frame Sequence (DTGT vs. GT)</button>
+          <button type="button" class="seg-btn" id="tab-comp-scene17" role="tab" aria-selected="false" aria-controls="panel-comp-scene17" data-comp-tab="scene17" tabindex="-1">Scene 17 Baselines (12 Frames)</button>
         </div>
       </div>
 
-      <div id="comparison-wipe" hidden>
-        <div class="wipe-layout">
-          <div class="wipe-stage" id="wipe-stage" style="--wipe: 50%;">
-            <img id="wipe-left-img" class="wipe-img" src="./assets/compare/reference/00001.png" alt="Split wipe left layer: Ground Truth (Reference)">
-            <img id="wipe-right-img" class="wipe-img wipe-img-right" src="./assets/compare/tapip3d/00001.png" alt="Split wipe right layer: DGGT + TAPIP3D (Baseline)">
-            <span class="wipe-badge wipe-badge-left" id="wipe-left-badge">Reference · Ground Truth</span>
-            <span class="wipe-badge wipe-badge-right" id="wipe-right-badge">Baseline · DGGT + TAPIP3D</span>
+      <!-- Panel A: Collaborator's 5-Case × 6-Method Held-Out Split-Wipe Comparison -->
+      <div id="panel-comp-multi" role="tabpanel" aria-labelledby="tab-comp-multi" data-comp-panel="multi">
+        <div id="render-wipe-panel">
+          <div id="render-case-strip" class="thumb-strip" role="group" aria-label="Select held-out novel-view synthesis case"></div>
+
+          <div class="compare-controls-bar">
+            <div id="render-method-strip" class="segmented-group" role="group" aria-label="Select method to compare against Ground Truth"></div>
+            <span class="meta-pill mono-pill" id="render-case-label">DUT-VTUAV · Scene 2 · Frame 07</span>
+          </div>
+
+          <div class="wipe-layout">
+            <div class="wipe-stage" id="render-wipe-stage" style="--wipe: 50%;">
+              <img id="render-gt-img" class="wipe-img" src="./assets/render-comparison/demo1/gt.png" alt="Ground Truth reference">
+              <img id="render-pred-img" class="wipe-img wipe-img-right" src="./assets/render-comparison/demo1/DTGT.png" alt="DTGT rendered novel view">
+              <span class="wipe-badge wipe-badge-left">Reference · Ground Truth</span>
+              <span class="wipe-badge wipe-badge-right is-ours-hud" id="render-right-badge">Ours · DTGT</span>
+              <div class="wipe-divider" aria-hidden="true"></div>
+              <button type="button" id="render-wipe-handle" class="wipe-handle" role="slider"
+                aria-label="Ground Truth vs. predicted rendering divider position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6.5 5.5L3 9L6.5 12.5"/>
+                  <path d="M11.5 5.5L15 9L11.5 12.5"/>
+                </svg>
+              </button>
+            </div>
+
+            <aside class="wipe-inspector">
+              <h3 class="inspector-title">Per-Image Full PSNR</h3>
+              <p class="inspector-sub">Click any method row to compare against Ground Truth.</p>
+              <ul id="render-psnr-list" class="psnr-list" aria-label="Per-image PSNR across methods"></ul>
+              <p id="render-margin-note" class="margin-note"></p>
+              <p class="wipe-help">Drag the divider horizontally, touch-scrub, or focus the handle and press Left/Right arrow keys. Uncropped archived renderings from four input frames (00, 05, 10,&nbsp;15).</p>
+            </aside>
+          </div>
+
+          <p class="media-hint" id="render-status" role="status" aria-live="polite"></p>
+          <p class="media-error" id="render-error" role="status" hidden>Failed to load novel-view rendering images.</p>
+        </div>
+      </div>
+
+      <!-- Panel B: Collaborator's 20-Frame Sequence (Dynamic_LTR / scene22, GT vs DTGT) -->
+      <div id="panel-comp-seq20" role="tabpanel" aria-labelledby="tab-comp-seq20" data-comp-panel="seq20" hidden>
+        <div class="compare-controls-bar">
+          <div class="viewer-bar-left">
+            <span class="meta-pill mono-pill">Dynamic_LTR · Scene 22 · 20 Frames</span>
+            <span class="frame-kind-chip" id="seq20-frame-kind">Held-Out Target</span>
+          </div>
+          <div class="viewer-bar-right">
+            <div class="segmented-group segmented-compact" role="group" aria-label="Quick-jump held-out timestamps">
+              <button type="button" class="seg-btn" data-seq20-jump="2" aria-pressed="false">f02</button>
+              <button type="button" class="seg-btn" data-seq20-jump="7" aria-pressed="true">f07</button>
+              <button type="button" class="seg-btn" data-seq20-jump="12" aria-pressed="false">f12</button>
+              <button type="button" class="seg-btn" data-seq20-jump="17" aria-pressed="false">f17</button>
+            </div>
+            <div class="segmented-group segmented-compact" role="group" aria-label="20-frame view layout">
+              <button type="button" class="seg-btn" data-seq20-mode="wipe" aria-pressed="true">Split Wipe</button>
+              <button type="button" class="seg-btn" data-seq20-mode="side" aria-pressed="false">Side-by-Side</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-strip-bar" role="group" aria-label="Four unposed input frames given to DTGT">
+          <span class="input-strip-label">4 Observed Input Frames</span>
+          <div class="input-strip-thumbs">
+            <button type="button" class="input-mini-btn" data-seq20-input="0" aria-pressed="false">
+              <img src="./assets/inputs/input-00.webp" alt="" loading="lazy">
+              <span>Input 00</span>
+            </button>
+            <button type="button" class="input-mini-btn" data-seq20-input="5" aria-pressed="false">
+              <img src="./assets/inputs/input-05.webp" alt="" loading="lazy">
+              <span>Input 05</span>
+            </button>
+            <button type="button" class="input-mini-btn" data-seq20-input="10" aria-pressed="false">
+              <img src="./assets/inputs/input-10.webp" alt="" loading="lazy">
+              <span>Input 10</span>
+            </button>
+            <button type="button" class="input-mini-btn" data-seq20-input="15" aria-pressed="false">
+              <img src="./assets/inputs/input-15.webp" alt="" loading="lazy">
+              <span>Input 15</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="seq20-wipe-wrap">
+          <div class="wipe-stage seq20-stage" id="seq20-wipe-stage" style="--wipe: 50%;">
+            <img id="seq20-wipe-gt" class="wipe-img" src="./assets/frames/07-gt.webp" alt="Frame 07 Ground Truth">
+            <img id="seq20-wipe-render" class="wipe-img wipe-img-right" src="./assets/frames/07-render.webp" alt="Frame 07 DTGT rendering">
+            <span class="wipe-badge wipe-badge-left">Reference · Ground Truth</span>
+            <span class="wipe-badge wipe-badge-right is-ours-hud">Ours · DTGT</span>
             <div class="wipe-divider" aria-hidden="true"></div>
-            <button type="button" id="wipe-handle" class="wipe-handle" role="slider"
-              aria-label="Split wipe divider position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <button type="button" id="seq20-wipe-handle" class="wipe-handle" role="slider"
+              aria-label="Ground Truth vs. DTGT sequence divider position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6.5 5.5L3 9L6.5 12.5"/>
                 <path d="M11.5 5.5L15 9L11.5 12.5"/>
               </svg>
             </button>
           </div>
+        </div>
 
-          <div class="wipe-inspector">
-            <div class="wipe-field">
-              <label for="wipe-left-select">Left Layer</label>
-              <select id="wipe-left-select">
-                <option value="reference" selected>Ground Truth (Reference)</option>
-                <option value="dggt">Active DGGT Baseline</option>
-                <option value="physir">PhysIR (Default TI)</option>
-                <!-- REPLACE: Add <option value="ours">DTGT (Ours)</option> when DTGT renders exist -->
-              </select>
-            </div>
-            <div class="wipe-field">
-              <label for="wipe-right-select">Right Layer</label>
-              <select id="wipe-right-select">
-                <option value="reference">Ground Truth (Reference)</option>
-                <option value="dggt" selected>Active DGGT Baseline</option>
-                <option value="physir">PhysIR (Default TI)</option>
-                <!-- REPLACE: Add <option value="ours">DTGT (Ours)</option> when DTGT renders exist -->
-              </select>
-            </div>
-            <p class="wipe-help">Drag the divider horizontally across the frame, touch-scrub, or focus the handle and press Left/Right arrow keys while playback loops.</p>
+        <div id="seq20-side-wrap" hidden>
+          <div class="hero-media">
+            <figure class="media-figure">
+              <div class="frame still-frame">
+                <img id="seq20-side-gt" src="./assets/frames/07-gt.webp" alt="Frame 07 Ground Truth">
+              </div>
+              <figcaption class="strip-caption">
+                <span>Ground Truth</span>
+                <span class="role-badge is-reference">Reference</span>
+              </figcaption>
+            </figure>
+            <figure class="media-figure is-ours-panel">
+              <div class="frame still-frame">
+                <img id="seq20-side-render" src="./assets/frames/07-render.webp" alt="Frame 07 DTGT rendering">
+              </div>
+              <figcaption class="strip-caption">
+                <span>DTGT</span>
+                <span class="role-badge is-ours-badge">Ours</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
+
+        <div class="transport" id="seq20-controls" role="group" aria-label="20-frame DTGT sequence playback" data-frame-rate="5">
+          <button type="button" class="play-button" data-play disabled data-playing="false">
+            <svg class="icon-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M4.25 2.75L13 8L4.25 13.25V2.75Z"/>
+            </svg>
+            <svg class="icon-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="3.5" y="2.75" width="3.2" height="10.5" rx="0.8"/>
+              <rect x="9.3" y="2.75" width="3.2" height="10.5" rx="0.8"/>
+            </svg>
+            <span data-play-label>Loading</span>
+          </button>
+          <div class="step-group">
+            <button type="button" class="step-button" data-step="-1" disabled aria-label="Previous sequence frame">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3.5L5.5 8L10 12.5"/>
+              </svg>
+            </button>
+            <button type="button" class="step-button" data-step="1" disabled aria-label="Next sequence frame">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 3.5L10.5 8L6 12.5"/>
+              </svg>
+            </button>
+          </div>
+          <div class="slider-track-wrap">
+            <input type="range" min="0" max="20" value="7" step="any" data-seek disabled aria-label="20-frame sequence timeline">
+            <div class="input-tick-row" aria-hidden="true">
+              <span style="left: 0%">00</span>
+              <span style="left: 25%">05</span>
+              <span style="left: 50%">10</span>
+              <span style="left: 75%">15</span>
+            </div>
+          </div>
+          <output data-position aria-live="off">Frame 07 / 19</output>
+        </div>
+        <p class="media-hint">Observed input frames: 00, 05, 10, and 15. Frames 16–19 extrapolate beyond the final observation. Click any input thumbnail above to jump directly to that frame.</p>
+        <p class="media-error" id="seq20-error" role="status" hidden>Failed to load 20-frame sequence assets.</p>
       </div>
 
-      <div class="transport" id="comparison-controls" role="group" aria-label="2D comparison synchronized playback" data-frame-rate="5">
-        <button type="button" class="play-button" data-play disabled aria-controls="compare-reference compare-baseline compare-physir" data-playing="false">
-          <svg class="icon-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M4.25 2.75L13 8L4.25 13.25V2.75Z"/>
-          </svg>
-          <svg class="icon-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <rect x="3.5" y="2.75" width="3.2" height="10.5" rx="0.8"/>
-            <rect x="9.3" y="2.75" width="3.2" height="10.5" rx="0.8"/>
-          </svg>
-          <span data-play-label>Loading</span>
-        </button>
-        <div class="step-group">
-          <button type="button" class="step-button" data-step="-1" disabled aria-label="Previous interpolated frame">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10 3.5L5.5 8L10 12.5"/>
-            </svg>
-          </button>
-          <button type="button" class="step-button" data-step="1" disabled aria-label="Next interpolated frame">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 3.5L10.5 8L6 12.5"/>
-            </svg>
-          </button>
+      <!-- Panel C: Preserved Scene 17 12-Frame Baseline Interpolation Comparison -->
+      <div id="panel-comp-scene17" role="tabpanel" aria-labelledby="tab-comp-scene17" data-comp-panel="scene17" hidden>
+        <div class="compare-controls-bar">
+          <div class="segmented-group" role="group" aria-label="Select DGGT baseline method">
+            <button type="button" class="seg-btn" data-baseline="tapip3d" aria-pressed="true">DGGT + TAPIP3D</button>
+            <button type="button" class="seg-btn" data-baseline="rife" aria-pressed="false">DGGT + RIFE</button>
+          </div>
+          <div class="segmented-group" role="group" aria-label="Scene 17 comparison view mode">
+            <button type="button" class="seg-btn" data-view-mode="side" aria-pressed="true">Side-by-Side</button>
+            <button type="button" class="seg-btn" data-view-mode="wipe" aria-pressed="false">Split Wipe</button>
+          </div>
         </div>
-        <input id="comparison-frame" type="range" min="0" max="12" value="0" step="any" data-seek disabled
-          aria-label="2D comparison timeline frame" aria-valuetext="Frame 01 · 1/12">
-        <output id="comparison-position" for="comparison-frame" data-position aria-live="off">Frame 01 · 1/12</output>
+
+        <div id="comparison-side">
+          <div class="compare-grid" aria-label="Side-by-side interpolated frame comparison on scene17">
+            <figure class="media-figure compare-card">
+              <div class="frame still-frame">
+                <img id="compare-reference" src="./assets/compare/reference/00001.png" alt="Frame 01 · Reference Ground Truth">
+              </div>
+              <figcaption class="strip-caption">
+                <span>Ground Truth</span>
+                <span class="role-badge is-reference">Reference</span>
+              </figcaption>
+            </figure>
+
+            <figure class="media-figure compare-card">
+              <div class="frame still-frame">
+                <img id="compare-baseline" src="./assets/compare/tapip3d/00001.png" alt="Frame 01 · Baseline DGGT + TAPIP3D">
+              </div>
+              <figcaption class="strip-caption">
+                <span id="baseline-caption">DGGT + TAPIP3D</span>
+                <span class="role-badge is-baseline">Baseline</span>
+              </figcaption>
+            </figure>
+
+            <figure class="media-figure compare-card">
+              <div class="frame still-frame">
+                <img id="compare-physir" src="./assets/compare/physir/00001.png" alt="Frame 01 · Baseline PhysIR (Default TI)">
+              </div>
+              <figcaption class="strip-caption">
+                <span>PhysIR (Default TI)</span>
+                <span class="role-badge is-baseline">Baseline</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div id="comparison-wipe" hidden>
+          <div class="wipe-layout">
+            <div class="wipe-stage" id="wipe-stage" style="--wipe: 50%;">
+              <img id="wipe-left-img" class="wipe-img" src="./assets/compare/reference/00001.png" alt="Split wipe left layer: Ground Truth (Reference)">
+              <img id="wipe-right-img" class="wipe-img wipe-img-right" src="./assets/compare/tapip3d/00001.png" alt="Split wipe right layer: DGGT + TAPIP3D (Baseline)">
+              <span class="wipe-badge wipe-badge-left" id="wipe-left-badge">Reference · Ground Truth</span>
+              <span class="wipe-badge wipe-badge-right" id="wipe-right-badge">Baseline · DGGT + TAPIP3D</span>
+              <div class="wipe-divider" aria-hidden="true"></div>
+              <button type="button" id="wipe-handle" class="wipe-handle" role="slider"
+                aria-label="Scene 17 split wipe divider position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6.5 5.5L3 9L6.5 12.5"/>
+                  <path d="M11.5 5.5L15 9L11.5 12.5"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="wipe-inspector">
+              <div class="wipe-field">
+                <label for="wipe-left-select">Left Layer</label>
+                <select id="wipe-left-select">
+                  <option value="reference" selected>Ground Truth (Reference)</option>
+                  <option value="dggt">DGGT + TAPIP3D (Baseline)</option>
+                  <option value="physir">PhysIR (Default TI)</option>
+                </select>
+              </div>
+              <div class="wipe-field">
+                <label for="wipe-right-select">Right Layer</label>
+                <select id="wipe-right-select">
+                  <option value="reference">Ground Truth (Reference)</option>
+                  <option value="dggt" selected>DGGT + TAPIP3D (Baseline)</option>
+                  <option value="physir">PhysIR (Default TI)</option>
+                </select>
+              </div>
+              <p class="wipe-help">12 interpolated timestamps on Dynamic_LTR (scene17) contrasting Ground Truth against DGGT + TAPIP3D, DGGT + RIFE, and PhysIR baselines.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport" id="comparison-controls" role="group" aria-label="Scene 17 2D baseline comparison playback" data-frame-rate="5">
+          <button type="button" class="play-button" data-play disabled aria-controls="compare-reference compare-baseline compare-physir" data-playing="false">
+            <svg class="icon-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M4.25 2.75L13 8L4.25 13.25V2.75Z"/>
+            </svg>
+            <svg class="icon-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="3.5" y="2.75" width="3.2" height="10.5" rx="0.8"/>
+              <rect x="9.3" y="2.75" width="3.2" height="10.5" rx="0.8"/>
+            </svg>
+            <span data-play-label>Loading</span>
+          </button>
+          <div class="step-group">
+            <button type="button" class="step-button" data-step="-1" disabled aria-label="Previous interpolated frame">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3.5L5.5 8L10 12.5"/>
+              </svg>
+            </button>
+            <button type="button" class="step-button" data-step="1" disabled aria-label="Next interpolated frame">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 3.5L10.5 8L6 12.5"/>
+              </svg>
+            </button>
+          </div>
+          <input id="comparison-frame" type="range" min="0" max="12" value="0" step="any" data-seek disabled
+            aria-label="Scene 17 comparison timeline frame" aria-valuetext="Frame 01 · 1/12">
+          <output id="comparison-position" for="comparison-frame" data-position aria-live="off">Frame 01 · 1/12</output>
+        </div>
+        <p class="media-error" id="comparison-error" role="status" hidden>Failed to load scene17 comparison frames. Reload the page or verify assets/compare/.</p>
       </div>
-      <p class="media-error" id="comparison-error" role="status" hidden>Failed to load comparison frames. Reload the page or verify assets/compare/.</p>
     </section>
 
+    <!-- Section 5: Method Overview (Actual Manuscript Fig. 2) -->
+    <section id="method" class="content-section" aria-labelledby="method-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="method-title">Method Overview</h2>
+          <p class="section-summary">Frozen VGGT camera and depth prediction branches coupled with three staged learnable heads: IGDA, TPMP, and CGGR.</p>
+        </div>
+        <span class="meta-pill">Figure 2 · Architecture</span>
+      </div>
+
+      <figure class="paper-figure">
+        <button type="button" class="figure-enlarge-btn" data-enlarge="./assets/paper/method.webp"
+          data-caption="Figure 2: Overview of DTGT. Frozen D_depth and D_cam branches provide camera poses and depth maps, while trainable D_seg (IGDA), D_mot (TPMP), and D_gs (CGGR) perform cross-frame dynamic association, trajectory-guided motion field fitting, and conditional Gaussian rendering."
+          aria-label="Enlarge Figure 2 DTGT architecture diagram">
+          <img src="./assets/paper/method.webp" width="2406" height="1152" loading="lazy"
+            alt="DTGT architecture diagram showing frozen VGGT backbone feeding IGDA dynamic association, TPMP motion prediction, and CGGR conditional Gaussian rendering to produce 4D scenes">
+        </button>
+        <figcaption class="figure-caption-row">
+          <span class="figure-caption-text"><strong>Figure 2. Overview of DTGT.</strong> <em>D</em><sub>depth</sub> and <em>D</em><sub>cam</sub> denote the frozen depth and camera branches of VGGT, while <em>D</em><sub>seg</sub> (IGDA), <em>D</em><sub>mot</sub> (TPMP), and <em>D</em><sub>gs</sub> (CGGR) denote the trainable segmentation, motion, and Gaussian rendering branches trained in staged fashion.</span>
+          <button type="button" class="btn btn-compact figure-expand-action" data-enlarge="./assets/paper/method.webp"
+            data-caption="Figure 2: Overview of DTGT. Frozen D_depth and D_cam branches provide camera poses and depth maps, while trainable D_seg (IGDA), D_mot (TPMP), and D_gs (CGGR) perform cross-frame dynamic association, trajectory-guided motion field fitting, and conditional Gaussian rendering.">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.75 2.75H13.25V6.25"/>
+              <path d="M6.25 13.25H2.75V9.75"/>
+              <path d="M13.25 2.75L8.75 7.25"/>
+              <path d="M2.75 13.25L7.25 8.75"/>
+            </svg>
+            <span>View Full Diagram</span>
+          </button>
+        </figcaption>
+      </figure>
+
+      <div class="method-stages">
+        <div class="stage-item">
+          <h3>IGDA · Identity–Geometry Dynamic Association</h3>
+          <p>A shared DPT decoder predicts dynamic probability maps and unit-normalized identity embeddings. Cross-frame Hungarian matching combines identity similarity with 3D spatial continuity and motion consistency, while an MLP pixel-membership head splits merged adjacent targets using bidirectional temporal references.</p>
+        </div>
+        <div class="stage-item">
+          <h3>TPMP · Trajectory-Prior Motion Prediction</h3>
+          <p>Anchors each dynamic instance to a PCHIP center trajectory prior and estimates bidirectional surface correspondences in normalized instance coordinates. A single closed-form regularized weighted least-squares solve fits a 19-DoF local velocity field, integrated via 8-step RK4 to capture non-rigid motion without test-time optimization.</p>
+        </div>
+        <div class="stage-item">
+          <h3>CGGR · Condition-Guided Gaussian Rendering</h3>
+          <p>Decodes per-pixel 4D Gaussians transported by TPMP for dynamic instances while holding static Gaussians fixed. A lightweight fully convolutional refinement network conditioned on the initial render, nearest input frame, opacity, clipped depth, and normalized time offset applies a bounded residual (&gamma; = 0.2) to suppress blur and radiometric errors.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Quantitative Results (Tables 2, 4, 5, 6, 7, 8, 9) -->
     <section id="results" class="content-section" aria-labelledby="results-title">
       <div class="section-heading">
         <div>
           <h2 id="results-title">Quantitative Results</h2>
-          <p class="section-summary">Novel-view synthesis, dynamic object segmentation, and ablation benchmarks across 55 test sequences (4 input frames, 16 held-out targets).</p>
+          <p class="section-summary">Novel-view synthesis, ThermoInst fine-tuned baselines, dynamic object segmentation, and ablation studies across 55 test sequences (4 input frames, 16 held-out targets) from the ICML 2027 manuscript.</p>
         </div>
       </div>
 
@@ -430,6 +784,7 @@
           <button type="button" class="seg-btn" id="tab-dynamic-ltr" role="tab" aria-selected="true" aria-controls="panel-dynamic-ltr" data-result-tab="dynamic-ltr">Dynamic_LTR</button>
           <button type="button" class="seg-btn" id="tab-dut-vtuav" role="tab" aria-selected="false" aria-controls="panel-dut-vtuav" data-result-tab="dut-vtuav" tabindex="-1">DUT-VTUAV</button>
           <button type="button" class="seg-btn" id="tab-flir-adas" role="tab" aria-selected="false" aria-controls="panel-flir-adas" data-result-tab="flir-adas" tabindex="-1">FLIR_ADAS</button>
+          <button type="button" class="seg-btn" id="tab-finetuned" role="tab" aria-selected="false" aria-controls="panel-finetuned" data-result-tab="finetuned" tabindex="-1">Fine-Tuned Baselines</button>
           <button type="button" class="seg-btn" id="tab-segmentation" role="tab" aria-selected="false" aria-controls="panel-segmentation" data-result-tab="segmentation" tabindex="-1">Dynamic Seg.</button>
           <button type="button" class="seg-btn" id="tab-ablation" role="tab" aria-selected="false" aria-controls="panel-ablation" data-result-tab="ablation" tabindex="-1">Ablation</button>
         </div>
@@ -439,10 +794,11 @@
         </div>
       </div>
 
+      <!-- Table 2: Dynamic_LTR -->
       <div id="panel-dynamic-ltr" role="tabpanel" aria-labelledby="tab-dynamic-ltr" data-result-panel="dynamic-ltr">
         <div class="table-scroll">
           <table class="results-table">
-            <caption class="sr-only">Quantitative comparison on Dynamic_LTR (10 sequences)</caption>
+            <caption class="sr-only">Table 2: Quantitative comparison on Dynamic_LTR (10 sequences)</caption>
             <thead>
               <tr>
                 <th scope="col">Method</th>
@@ -532,10 +888,11 @@
         </div>
       </div>
 
+      <!-- Table 4: DUT-VTUAV -->
       <div id="panel-dut-vtuav" role="tabpanel" aria-labelledby="tab-dut-vtuav" data-result-panel="dut-vtuav" hidden>
         <div class="table-scroll">
           <table class="results-table">
-            <caption class="sr-only">Quantitative comparison on DUT-VTUAV test split (25 sequences)</caption>
+            <caption class="sr-only">Table 4: Quantitative comparison on DUT-VTUAV evaluation sequences (25 sequences)</caption>
             <thead>
               <tr>
                 <th scope="col">Method</th>
@@ -586,10 +943,11 @@
         </div>
       </div>
 
+      <!-- Table 5: FLIR_ADAS -->
       <div id="panel-flir-adas" role="tabpanel" aria-labelledby="tab-flir-adas" data-result-panel="flir-adas" hidden>
         <div class="table-scroll">
           <table class="results-table">
-            <caption class="sr-only">Quantitative comparison on FLIR_ADAS (20 sequences)</caption>
+            <caption class="sr-only">Table 5: Quantitative comparison on FLIR_ADAS (20 sequences)</caption>
             <thead>
               <tr>
                 <th scope="col">Method</th>
@@ -640,10 +998,96 @@
         </div>
       </div>
 
+      <!-- Table 7: Fine-Tuned Models on ThermoInst -->
+      <div id="panel-finetuned" role="tabpanel" aria-labelledby="tab-finetuned" data-result-panel="finetuned" hidden>
+        <div class="table-scroll">
+          <table class="results-table results-table-wide">
+            <caption class="sr-only">Table 7: Comparison with feed-forward baselines fine-tuned on ThermoInst</caption>
+            <thead>
+              <tr class="group-header-row">
+                <th scope="col" rowspan="2">Method</th>
+                <th scope="colgroup" colspan="3" class="group-col">Dynamic_LTR</th>
+                <th scope="colgroup" colspan="3" class="group-col">DUT-VTUAV.eval</th>
+                <th scope="colgroup" colspan="3" class="group-col">FLIR_ADAS</th>
+              </tr>
+              <tr>
+                <th scope="col" class="num">PSNR ↑</th>
+                <th scope="col" class="num">SSIM ↑</th>
+                <th scope="col" class="num">LPIPS ↓</th>
+                <th scope="col" class="num">PSNR ↑</th>
+                <th scope="col" class="num">SSIM ↑</th>
+                <th scope="col" class="num">LPIPS ↓</th>
+                <th scope="col" class="num">PSNR ↑</th>
+                <th scope="col" class="num">SSIM ↑</th>
+                <th scope="col" class="num">LPIPS ↓</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AnySplat</td>
+                <td class="num">24.82</td><td class="num">0.864</td><td class="num rank-2">0.166</td>
+                <td class="num">25.21</td><td class="num">0.846</td><td class="num rank-2">0.139</td>
+                <td class="num">27.87</td><td class="num">0.878</td><td class="num">0.153</td>
+              </tr>
+              <tr>
+                <td>AnySplat*</td>
+                <td class="num">24.88</td><td class="num">0.869</td><td class="num">0.170</td>
+                <td class="num rank-2">25.51</td><td class="num rank-2">0.853</td><td class="num">0.146</td>
+                <td class="num rank-2">29.13</td><td class="num rank-2">0.899</td><td class="num rank-2">0.132</td>
+              </tr>
+              <tr>
+                <td>NoPoSplat</td>
+                <td class="num">23.89</td><td class="num">0.810</td><td class="num">0.231</td>
+                <td class="num">22.73</td><td class="num">0.728</td><td class="num">0.202</td>
+                <td class="num">25.10</td><td class="num">0.801</td><td class="num">0.197</td>
+              </tr>
+              <tr>
+                <td>NoPoSplat*</td>
+                <td class="num">23.42</td><td class="num">0.812</td><td class="num">0.237</td>
+                <td class="num">22.38</td><td class="num">0.728</td><td class="num">0.209</td>
+                <td class="num">24.17</td><td class="num">0.801</td><td class="num">0.204</td>
+              </tr>
+              <tr>
+                <td>NoPo4D</td>
+                <td class="num">24.54</td><td class="num">0.862</td><td class="num">0.217</td>
+                <td class="num">22.27</td><td class="num">0.755</td><td class="num">0.237</td>
+                <td class="num">24.22</td><td class="num">0.859</td><td class="num">0.203</td>
+              </tr>
+              <tr>
+                <td>NoPo4D*</td>
+                <td class="num rank-2">25.93</td><td class="num rank-2">0.874</td><td class="num">0.202</td>
+                <td class="num">24.93</td><td class="num">0.798</td><td class="num">0.164</td>
+                <td class="num">27.72</td><td class="num">0.882</td><td class="num">0.172</td>
+              </tr>
+              <tr>
+                <td>DGGT</td>
+                <td class="num">23.81</td><td class="num">0.840</td><td class="num">0.220</td>
+                <td class="num">22.99</td><td class="num">0.766</td><td class="num">0.226</td>
+                <td class="num">24.66</td><td class="num">0.846</td><td class="num">0.223</td>
+              </tr>
+              <tr>
+                <td>DGGT*</td>
+                <td class="num">25.16</td><td class="num">0.869</td><td class="num">0.192</td>
+                <td class="num">24.73</td><td class="num">0.810</td><td class="num">0.186</td>
+                <td class="num">28.44</td><td class="num">0.891</td><td class="num">0.181</td>
+              </tr>
+              <tr class="is-ours">
+                <td>DTGT <span class="role-badge is-ours-badge">Ours</span></td>
+                <td class="num rank-1">27.97</td><td class="num rank-1">0.905</td><td class="num rank-1">0.145</td>
+                <td class="num rank-1">28.84</td><td class="num rank-1">0.867</td><td class="num rank-1">0.136</td>
+                <td class="num rank-1">30.92</td><td class="num rank-1">0.923</td><td class="num rank-1">0.117</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-subnote">Asterisk (*) indicates thermal-domain fine-tuning of Gaussian and dynamic prediction heads on ThermoInst (Appendix A.3). DTGT exceeds the strongest fine-tuned baseline by +2.04, +3.33, and +1.79 dB PSNR across the three test sets.</p>
+      </div>
+
+      <!-- Table 9: Dynamic Segmentation -->
       <div id="panel-segmentation" role="tabpanel" aria-labelledby="tab-segmentation" data-result-panel="segmentation" hidden>
         <div class="table-scroll">
           <table class="results-table">
-            <caption class="sr-only">Dynamic object segmentation mIoU comparison on Dynamic_LTR</caption>
+            <caption class="sr-only">Table 9: Dynamic object segmentation mIoU comparison on Dynamic_LTR</caption>
             <thead>
               <tr>
                 <th scope="col">Method</th>
@@ -675,21 +1119,25 @@
             </tbody>
           </table>
         </div>
+        <p class="table-subnote">IoU<sub>all</sub> evaluates 20-frame inputs; IoU<sub>held-out</sub> provides 4 input frames, renders the 16 held-out frames, and applies the dynamic segmentation head to the synthesized frames (Appendix A.9).</p>
       </div>
 
+      <!-- Table 6 + Table 8: Ablation Study (Corrected to near-final manuscript) -->
       <div id="panel-ablation" role="tabpanel" aria-labelledby="tab-ablation" data-result-panel="ablation" hidden>
         <div class="table-scroll">
           <table class="results-table">
-            <caption class="sr-only">Ablation study averaged across all 55 test scenes</caption>
+            <caption class="sr-only">Table 6 and Table 8: Ablation study across all 55 test scenes and Dynamic_LTR PSNR drops</caption>
             <thead>
               <tr>
                 <th scope="col">Variant</th>
                 <th scope="col">Association</th>
                 <th scope="col">Motion</th>
                 <th scope="col">Rendering</th>
-                <th scope="col" class="num">Avg. PSNR (↑)</th>
-                <th scope="col" class="num">Avg. SSIM (↑)</th>
-                <th scope="col" class="num">Avg. LPIPS (↓)</th>
+                <th scope="col" class="num">Avg. PSNR ↑</th>
+                <th scope="col" class="num">Avg. SSIM ↑</th>
+                <th scope="col" class="num">Avg. LPIPS ↓</th>
+                <th scope="col" class="num">LTR Full Drop ↓</th>
+                <th scope="col" class="num">LTR Dyn. Drop ↓</th>
               </tr>
             </thead>
             <tbody>
@@ -701,24 +1149,30 @@
                 <td class="num">28.42</td>
                 <td class="num">0.752</td>
                 <td class="num">0.185</td>
+                <td class="num">0.807</td>
+                <td class="num">0.972</td>
               </tr>
               <tr>
                 <td>w/o TPMP</td>
                 <td>IGDA</td>
                 <td>Centroid Interp.</td>
                 <td>CGGR</td>
-                <td class="num rank-2">28.91</td>
-                <td class="num rank-2">0.886</td>
-                <td class="num rank-2">0.153</td>
+                <td class="num">28.70</td>
+                <td class="num">0.882</td>
+                <td class="num">0.177</td>
+                <td class="num">0.646</td>
+                <td class="num">0.732</td>
               </tr>
               <tr>
                 <td>w/o Cond. Ref.</td>
                 <td>IGDA</td>
                 <td>TPMP</td>
-                <td>CGGR (Raw)</td>
-                <td class="num">28.70</td>
-                <td class="num">0.882</td>
-                <td class="num">0.177</td>
+                <td>w/o Cond. Ref.</td>
+                <td class="num rank-2">28.91</td>
+                <td class="num rank-2">0.886</td>
+                <td class="num rank-2">0.153</td>
+                <td class="num rank-2">0.612</td>
+                <td class="num rank-2">0.409</td>
               </tr>
               <tr class="is-ours">
                 <td>Full DTGT <span class="role-badge is-ours-badge">Ours</span></td>
@@ -728,105 +1182,434 @@
                 <td class="num rank-1">29.44</td>
                 <td class="num rank-1">0.894</td>
                 <td class="num rank-1">0.131</td>
+                <td class="num rank-1">0.000</td>
+                <td class="num rank-1">0.000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-subnote">Average PSNR/SSIM/LPIPS are evaluated over all 55 test scenes (Table 6). LTR Full Drop and LTR Dyn. Drop report positive PSNR decreases (dB, lower is better) relative to Full DTGT on full images and dynamic-influence regions of Dynamic_LTR (Table 8, Appendix A.7).</p>
+      </div>
+
+      <p class="table-footnote">
+        Protocol: 20-frame sequences evaluated with 4 input frames and 16 held-out target frames across Dynamic_LTR (10), DUT-VTUAV test split (25, zero overlap with ThermoInst), and FLIR_ADAS (20) on a single NVIDIA RTX PRO 6000 GPU.
+      </p>
+    </section>
+
+    <!-- Section 7: ThermoInst Dataset (Tables 1 & 3 + Figure 6) -->
+    <section id="thermoinst" class="content-section" aria-labelledby="thermoinst-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="thermoinst-title">ThermoInst Dataset</h2>
+          <p class="section-summary">Curated from five public thermal video sources with pixel-level dynamic instance masks and consistent cross-frame identities for all moving objects, verified via SAM3 initialization and independent review by three thermal-imaging experts (five-expert majority consensus for evaluation ground truth).</p>
+        </div>
+        <span class="meta-pill notice-pill">Dataset Release · Coming Soon</span>
+      </div>
+
+      <dl class="dataset-stats-strip" aria-label="ThermoInst dataset statistics">
+        <div>
+          <dt>428</dt>
+          <dd>Source Scenes</dd>
+        </div>
+        <div>
+          <dt>1,716</dt>
+          <dd>Annotated Clips</dd>
+        </div>
+        <div>
+          <dt>34,320</dt>
+          <dd>Annotated Frames</dd>
+        </div>
+        <div>
+          <dt>5 Sources</dt>
+          <dd>UAV · Veh. · HH · Fixed</dd>
+        </div>
+      </dl>
+
+      <div class="results-toolbar">
+        <div class="segmented-group" role="tablist" aria-label="ThermoInst dataset tables">
+          <button type="button" class="seg-btn" id="tab-ds-comp" role="tab" aria-selected="true" aria-controls="panel-ds-comp" data-dataset-tab="comp">Source Composition (Table 3)</button>
+          <button type="button" class="seg-btn" id="tab-ds-bench" role="tab" aria-selected="false" aria-controls="panel-ds-bench" data-dataset-tab="bench" tabindex="-1">Comparison vs. Benchmarks (Table 1)</button>
+        </div>
+      </div>
+
+      <div id="panel-ds-comp" role="tabpanel" aria-labelledby="tab-ds-comp" data-dataset-panel="comp">
+        <div class="table-scroll">
+          <table class="results-table">
+            <caption class="sr-only">Table 3: Dataset composition and annotation statistics of ThermoInst</caption>
+            <thead>
+              <tr>
+                <th scope="col">Source Dataset</th>
+                <th scope="col" class="num">Scenes</th>
+                <th scope="col" class="num">Annotated Clips</th>
+                <th scope="col" class="num">Annotated Frames</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>DUT-VTUAV (training split only)</td>
+                <td class="num">182</td>
+                <td class="num">505</td>
+                <td class="num">10,100</td>
+              </tr>
+              <tr>
+                <td>LYNRED Dataset</td>
+                <td class="num">24</td>
+                <td class="num">120</td>
+                <td class="num">2,400</td>
+              </tr>
+              <tr>
+                <td>DRGBT-1K</td>
+                <td class="num">72</td>
+                <td class="num">349</td>
+                <td class="num">6,980</td>
+              </tr>
+              <tr>
+                <td>Vivid++</td>
+                <td class="num">100</td>
+                <td class="num">499</td>
+                <td class="num">9,980</td>
+              </tr>
+              <tr>
+                <td>OpenThermalAction</td>
+                <td class="num">50</td>
+                <td class="num">243</td>
+                <td class="num">4,860</td>
+              </tr>
+              <tr class="is-ours">
+                <td>ThermoInst (Total) <span class="role-badge is-ours-badge">Ours</span></td>
+                <td class="num rank-1">428</td>
+                <td class="num rank-1">1,716</td>
+                <td class="num rank-1">34,320</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <p class="table-footnote">
-        Protocol: 20-frame sequences evaluated with 4 input frames and 16 held-out target frames across Dynamic_LTR (10), DUT-VTUAV test split (25, zero overlap with ThermoInst), and FLIR_ADAS (20) on a single NVIDIA RTX PRO 6000 GPU. DGGT* denotes DGGT fine-tuned on ThermoInst (428 scenes, 1,716 clips, 34,320 annotated frames).
-      </p>
+      <div id="panel-ds-bench" role="tabpanel" aria-labelledby="tab-ds-bench" data-dataset-panel="bench" hidden>
+        <div class="table-scroll">
+          <table class="results-table">
+            <caption class="sr-only">Table 1: Comparison of ThermoInst with existing thermal tracking datasets</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dataset</th>
+                <th scope="col" class="num">Annotated Frames</th>
+                <th scope="col">Seg. Masks</th>
+                <th scope="col">Multi-Instance ID</th>
+                <th scope="col">All Moving Objects</th>
+                <th scope="col">Platforms</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>LasHeR</td>
+                <td class="num">734,800</td>
+                <td><span class="bool-no">No</span></td>
+                <td><span class="bool-no">No</span></td>
+                <td><span class="bool-no">No</span></td>
+                <td>HH, Fixed</td>
+              </tr>
+              <tr>
+                <td>LSOTB-TIR</td>
+                <td class="num">606,000</td>
+                <td><span class="bool-no">No</span></td>
+                <td><span class="bool-no">No</span></td>
+                <td><span class="bool-no">No</span></td>
+                <td>UAV, Veh., HH, Fixed</td>
+              </tr>
+              <tr>
+                <td>VTUAV (seg. subset)</td>
+                <td class="num">12,232</td>
+                <td><span class="bool-yes">Yes</span></td>
+                <td><span class="bool-no">No</span></td>
+                <td><span class="bool-no">No</span></td>
+                <td>UAV</td>
+              </tr>
+              <tr>
+                <td>VT-MOT</td>
+                <td class="num">401,068</td>
+                <td><span class="bool-no">No</span></td>
+                <td><span class="bool-yes">Yes</span></td>
+                <td><span class="bool-no">No</span></td>
+                <td>UAV, HH, Fixed</td>
+              </tr>
+              <tr>
+                <td>TP-MOT</td>
+                <td class="num">9,000</td>
+                <td><span class="bool-no">No</span></td>
+                <td><span class="bool-yes">Yes</span></td>
+                <td><span class="bool-no">No</span></td>
+                <td>Fixed</td>
+              </tr>
+              <tr class="is-ours">
+                <td>ThermoInst <span class="role-badge is-ours-badge">Ours</span></td>
+                <td class="num">34,320</td>
+                <td><span class="bool-yes">Yes</span></td>
+                <td><span class="bool-yes">Yes</span></td>
+                <td><span class="bool-yes">Yes</span></td>
+                <td>UAV, Veh., HH, Fixed</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <figure class="paper-figure dataset-figure">
+        <button type="button" class="figure-enlarge-btn" data-enlarge="./assets/paper/thermoinst.webp"
+          data-caption="Figure 6: Curated ThermoInst dynamic instance annotations across four timestamps (Frames 0, 6, 12, 18) from all five source datasets: DUT-VTUAV, LYNRED, DRGBT-1K, Vivid++, and OpenThermalAction."
+          aria-label="Enlarge Figure 6 ThermoInst curated instance annotations">
+          <img src="./assets/paper/thermoinst.webp" width="2584" height="2400" loading="lazy"
+            alt="Curated dynamic instance annotations across frames 0, 6, 12, and 18 from DUT-VTUAV, LYNRED, DRGBT-1K, Vivid++, and OpenThermalAction">
+        </button>
+        <figcaption class="figure-caption-row">
+          <span class="figure-caption-text"><strong>Figure 6. ThermoInst Annotation Examples.</strong> Rows show clips from DUT-VTUAV, LYNRED, DRGBT-1K, Vivid++, and OpenThermalAction across Frames 0, 6, 12, and 18. Consistent colors and IDs track every moving instance across frames.</span>
+          <button type="button" class="btn btn-compact figure-expand-action" data-enlarge="./assets/paper/thermoinst.webp"
+            data-caption="Figure 6: Curated ThermoInst dynamic instance annotations across four timestamps (Frames 0, 6, 12, 18) from all five source datasets: DUT-VTUAV, LYNRED, DRGBT-1K, Vivid++, and OpenThermalAction.">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.75 2.75H13.25V6.25"/>
+              <path d="M6.25 13.25H2.75V9.75"/>
+              <path d="M13.25 2.75L8.75 7.25"/>
+              <path d="M2.75 13.25L7.25 8.75"/>
+            </svg>
+            <span>Explore Full-Res</span>
+          </button>
+        </figcaption>
+      </figure>
     </section>
 
-    <section id="masks" class="content-section masks" aria-labelledby="masks-title">
+    <!-- Section 8: Downstream Analysis & Interactive Motion Inspection (Preserves #masks and #reconstruction) -->
+    <section id="analysis" class="content-section" aria-labelledby="analysis-title">
+      <span id="masks" class="anchor-offset" aria-hidden="true"></span>
+      <span id="reconstruction" class="anchor-offset" aria-hidden="true"></span>
+
       <div class="section-heading">
         <div>
-          <h2 id="masks-title">Dynamic Motion Masks</h2>
-          <p class="section-summary">Three synchronized temporal segments from Dynamic_LTR (scene17) showing motion-mask annotations excluding ignore masks (the final segment pads frame 19 to match duration). DTGT reaches 84.88 IoU<sub>all</sub> and 67.43 IoU<sub>held-out</sub> on Dynamic_LTR dynamic segmentation.</p>
+          <h2 id="analysis-title">Downstream Analysis &amp; Motion Inspection</h2>
+          <p class="section-summary">Qualitative dynamic segmentation (84.88 IoU<sub>all</sub>, 67.43 IoU<sub>held-out</sub>) and cross-frame point correspondence from Appendix A.9, alongside synchronized interactive motion-mask and scene17 thermal sequence inspection.</p>
         </div>
       </div>
 
-      <div class="timeline-header">
-        <span class="timeline-legend">
-          <i class="legend-dot motion-dot" aria-hidden="true"></i>
-          <span>Active Motion Region</span>
-        </span>
-      </div>
-
-      <div class="timeline-rail" aria-hidden="true">
-        <span class="timeline-node"><i class="timeline-dot"></i>Seg 01 · 00–06</span>
-        <span class="timeline-node"><i class="timeline-dot"></i>Seg 02 · 07–13</span>
-        <span class="timeline-node"><i class="timeline-dot"></i>Seg 03 · 14–19</span>
-      </div>
-
-      <div class="mask-strip" aria-label="Three synchronized temporal motion mask videos">
-        <figure class="media-figure">
-          <div class="frame mask-frame">
-            <video id="mask-start" src="./assets/mask-start.mp4" poster="./assets/mask-start.jpg"
-              autoplay loop muted playsinline aria-label="Segment 01 motion mask video, frames 00 to 06"></video>
-          </div>
-          <figcaption class="strip-caption">
-            <span>Segment 01</span>
-            <span class="strip-meta">Frames 00–06</span>
-          </figcaption>
-        </figure>
-        <figure class="media-figure">
-          <div class="frame mask-frame">
-            <video id="mask-middle" src="./assets/mask-middle.mp4" poster="./assets/mask-middle.jpg"
-              autoplay loop muted playsinline aria-label="Segment 02 motion mask video, frames 07 to 13"></video>
-          </div>
-          <figcaption class="strip-caption">
-            <span>Segment 02</span>
-            <span class="strip-meta">Frames 07–13</span>
-          </figcaption>
-        </figure>
-        <figure class="media-figure">
-          <div class="frame mask-frame">
-            <video id="mask-end" src="./assets/mask-end.mp4" poster="./assets/mask-end.jpg"
-              autoplay loop muted playsinline aria-label="Segment 03 motion mask video, frames 14 to 19"></video>
-          </div>
-          <figcaption class="strip-caption">
-            <span>Segment 03</span>
-            <span class="strip-meta">Frames 14–19</span>
-          </figcaption>
-        </figure>
-      </div>
-
-      <div class="transport" id="mask-controls" role="group" aria-label="Motion mask synchronized playback" data-frame-rate="5">
-        <button type="button" class="play-button" data-play aria-controls="mask-start mask-middle mask-end" data-playing="false">
-          <svg class="icon-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M4.25 2.75L13 8L4.25 13.25V2.75Z"/>
-          </svg>
-          <svg class="icon-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <rect x="3.5" y="2.75" width="3.2" height="10.5" rx="0.8"/>
-            <rect x="9.3" y="2.75" width="3.2" height="10.5" rx="0.8"/>
-          </svg>
-          <span data-play-label>Play</span>
-        </button>
-        <div class="step-group">
-          <button type="button" class="step-button" data-step="-1" aria-label="Previous mask frame">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10 3.5L5.5 8L10 12.5"/>
-            </svg>
+      <div class="downstream-grid">
+        <figure class="paper-figure">
+          <button type="button" class="figure-enlarge-btn" data-enlarge="./assets/paper/downstream-seg.webp"
+            data-caption="Figure 13: Qualitative dynamic object segmentation on Dynamic_LTR using all 20 frames (Input, GT, TherNet, DGGT, DGGT*, DTGT Ours)."
+            aria-label="Enlarge Figure 13 dynamic object segmentation comparison">
+            <img src="./assets/paper/downstream-seg.webp" width="1742" height="622" loading="lazy"
+              alt="Dynamic object segmentation qualitative comparison on Dynamic_LTR across Input, GT, TherNet, DGGT, DGGT*, and DTGT">
           </button>
-          <button type="button" class="step-button" data-step="1" aria-label="Next mask frame">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 3.5L10.5 8L6 12.5"/>
-            </svg>
+          <figcaption class="figure-caption-row">
+            <span class="figure-caption-text"><strong>Figure 13. Dynamic Object Segmentation.</strong> Across escalator, urban road, and crowded pedestrian sequences on Dynamic_LTR, DTGT preserves moving object boundaries while suppressing background leakage (+7.80 pp IoU<sub>all</sub> over DGGT*).</span>
+            <button type="button" class="btn btn-compact figure-expand-action" data-enlarge="./assets/paper/downstream-seg.webp"
+              data-caption="Figure 13: Qualitative dynamic object segmentation on Dynamic_LTR using all 20 frames (Input, GT, TherNet, DGGT, DGGT*, DTGT Ours).">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.75 2.75H13.25V6.25"/>
+                <path d="M6.25 13.25H2.75V9.75"/>
+                <path d="M13.25 2.75L8.75 7.25"/>
+                <path d="M2.75 13.25L7.25 8.75"/>
+              </svg>
+              <span>Expand</span>
+            </button>
+          </figcaption>
+        </figure>
+
+        <figure class="paper-figure">
+          <button type="button" class="figure-enlarge-btn" data-enlarge="./assets/paper/downstream-corr.webp"
+            data-caption="Figure 14: Qualitative cross-frame point correspondence comparing TAPIP3D, SEA-RAFT, DPFlow, and DTGT (Ours). Matching colors denote identical source points."
+            aria-label="Enlarge Figure 14 cross-frame point correspondence comparison">
+            <img src="./assets/paper/downstream-corr.webp" width="1742" height="617" loading="lazy"
+              alt="Cross-frame point correspondence comparison showing source points tracked across cyclist and vehicle thermal frames by TAPIP3D, SEA-RAFT, DPFlow, and DTGT">
           </button>
+          <figcaption class="figure-caption-row">
+            <span class="figure-caption-text"><strong>Figure 14. Cross-Frame Point Correspondence.</strong> Under large inter-frame displacement and weak thermal texture, DTGT tracks surface points onto the target cyclist and vehicle where optical-flow and 3D-tracking baselines lag or drift.</span>
+            <button type="button" class="btn btn-compact figure-expand-action" data-enlarge="./assets/paper/downstream-corr.webp"
+              data-caption="Figure 14: Qualitative cross-frame point correspondence comparing TAPIP3D, SEA-RAFT, DPFlow, and DTGT (Ours). Matching colors denote identical source points.">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.75 2.75H13.25V6.25"/>
+                <path d="M6.25 13.25H2.75V9.75"/>
+                <path d="M13.25 2.75L8.75 7.25"/>
+                <path d="M2.75 13.25L7.25 8.75"/>
+              </svg>
+              <span>Expand</span>
+            </button>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="sub-block">
+        <div class="results-toolbar">
+          <div class="segmented-group" role="tablist" aria-label="Dynamic_LTR scene17 interactive inspection">
+            <button type="button" class="seg-btn" id="tab-analysis-masks" role="tab" aria-selected="true" aria-controls="panel-analysis-masks" data-analysis-tab="masks">Scene 17 · Temporal Motion Masks</button>
+            <button type="button" class="seg-btn" id="tab-analysis-scene17" role="tab" aria-selected="false" aria-controls="panel-analysis-scene17" data-analysis-tab="scene17" tabindex="-1">Scene 17 · Input Video &amp; Static/Dynamic Cloud</button>
+          </div>
+          <span class="meta-pill mono-pill">Dynamic_LTR / scene17</span>
         </div>
-        <input type="range" min="0" max="7" value="0" step="any" data-seek aria-label="Mask segment timeline frame">
-        <output data-position aria-live="off">00 / 06</output>
+
+        <!-- Preserved Scene 17 Motion Masks -->
+        <div id="panel-analysis-masks" role="tabpanel" aria-labelledby="tab-analysis-masks" data-analysis-panel="masks">
+          <div class="timeline-header">
+            <span class="timeline-legend">
+              <i class="legend-dot motion-dot" aria-hidden="true"></i>
+              <span>Active Motion Region (excluding ignore masks; Seg 03 pads frame 19 to align loop duration)</span>
+            </span>
+          </div>
+
+          <div class="timeline-rail" aria-hidden="true">
+            <span class="timeline-node"><i class="timeline-dot"></i>Seg 01 · 00–06</span>
+            <span class="timeline-node"><i class="timeline-dot"></i>Seg 02 · 07–13</span>
+            <span class="timeline-node"><i class="timeline-dot"></i>Seg 03 · 14–19</span>
+          </div>
+
+          <div class="mask-strip" aria-label="Three synchronized temporal motion mask videos">
+            <figure class="media-figure">
+              <div class="frame mask-frame">
+                <video id="mask-start" src="./assets/mask-start.mp4" poster="./assets/mask-start.jpg"
+                  autoplay loop muted playsinline aria-label="Segment 01 motion mask video, frames 00 to 06"></video>
+              </div>
+              <figcaption class="strip-caption">
+                <span>Segment 01</span>
+                <span class="strip-meta">Frames 00–06</span>
+              </figcaption>
+            </figure>
+            <figure class="media-figure">
+              <div class="frame mask-frame">
+                <video id="mask-middle" src="./assets/mask-middle.mp4" poster="./assets/mask-middle.jpg"
+                  autoplay loop muted playsinline aria-label="Segment 02 motion mask video, frames 07 to 13"></video>
+              </div>
+              <figcaption class="strip-caption">
+                <span>Segment 02</span>
+                <span class="strip-meta">Frames 07–13</span>
+              </figcaption>
+            </figure>
+            <figure class="media-figure">
+              <div class="frame mask-frame">
+                <video id="mask-end" src="./assets/mask-end.mp4" poster="./assets/mask-end.jpg"
+                  autoplay loop muted playsinline aria-label="Segment 03 motion mask video, frames 14 to 19"></video>
+              </div>
+              <figcaption class="strip-caption">
+                <span>Segment 03</span>
+                <span class="strip-meta">Frames 14–19</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="transport" id="mask-controls" role="group" aria-label="Motion mask synchronized playback" data-frame-rate="5">
+            <button type="button" class="play-button" data-play aria-controls="mask-start mask-middle mask-end" data-playing="false">
+              <svg class="icon-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M4.25 2.75L13 8L4.25 13.25V2.75Z"/>
+              </svg>
+              <svg class="icon-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="3.5" y="2.75" width="3.2" height="10.5" rx="0.8"/>
+                <rect x="9.3" y="2.75" width="3.2" height="10.5" rx="0.8"/>
+              </svg>
+              <span data-play-label>Play</span>
+            </button>
+            <div class="step-group">
+              <button type="button" class="step-button" data-step="-1" aria-label="Previous mask frame">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 3.5L5.5 8L10 12.5"/>
+                </svg>
+              </button>
+              <button type="button" class="step-button" data-step="1" aria-label="Next mask frame">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 3.5L10.5 8L6 12.5"/>
+                </svg>
+              </button>
+            </div>
+            <input type="range" min="0" max="7" value="0" step="any" data-seek aria-label="Mask segment timeline frame">
+            <output data-position aria-live="off">00 / 06</output>
+          </div>
+          <p class="media-error" id="mask-error" role="status" hidden>Failed to load dynamic motion mask videos. Reload the page or verify local media files.</p>
+        </div>
+
+        <!-- Preserved Scene 17 Input Video + Static/Dynamic Approximate 3D Preview -->
+        <div id="panel-analysis-scene17" role="tabpanel" aria-labelledby="tab-analysis-scene17" data-analysis-panel="scene17" hidden>
+          <div class="hero-media">
+            <figure class="media-figure">
+              <figcaption class="figure-heading">
+                <span class="figure-title">Input Thermal Video (scene17)</span>
+                <span class="figure-note">20 frames · 5 fps</span>
+              </figcaption>
+              <div class="frame thermal-frame">
+                <video id="source-video" src="./assets/scene17.mp4" poster="./assets/scene17.jpg"
+                  loop muted playsinline aria-label="scene17 input thermal video"></video>
+              </div>
+            </figure>
+
+            <figure class="media-figure">
+              <figcaption class="figure-heading">
+                <span class="figure-title">Static vs. Dynamic Layer Cloud</span>
+                <span class="figure-note notice-note">Approximate Geometry Preview</span>
+              </figcaption>
+              <div class="frame cloud-frame">
+                <canvas id="point-cloud" tabindex="0" aria-label="Interactive scene17 static and dynamic 3D point cloud preview"
+                  aria-describedby="cloud-help">Enable Canvas in a modern browser to inspect the 3D point cloud.</canvas>
+
+                <div class="cloud-toolbar" role="group" aria-label="Camera view presets">
+                  <button type="button" class="hud-btn" data-preset="default" aria-pressed="true">Default</button>
+                  <button type="button" class="hud-btn" data-preset="top" aria-pressed="false">Top</button>
+                  <button type="button" class="hud-btn" data-preset="front" aria-pressed="false">Front</button>
+                  <button type="button" class="hud-btn" id="reset-view" aria-label="Reset camera view">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 7.5A5 5 0 1 1 4.5 11.5"/>
+                      <path d="M3 3.75V7.5H6.75"/>
+                    </svg>
+                    <span>Reset</span>
+                  </button>
+                </div>
+
+                <div class="cloud-layers" role="group" aria-label="Point cloud layer filter">
+                  <button type="button" class="hud-btn" data-layer="all" aria-pressed="true">All</button>
+                  <button type="button" class="hud-btn" data-layer="structure" aria-pressed="false">
+                    <i class="legend-dot structure-dot" aria-hidden="true"></i>
+                    <span>Static Structure</span>
+                  </button>
+                  <button type="button" class="hud-btn" data-layer="motion" aria-pressed="false">
+                    <i class="legend-dot motion-dot" aria-hidden="true"></i>
+                    <span>Dynamic Motion</span>
+                  </button>
+                </div>
+              </div>
+            </figure>
+          </div>
+
+          <div class="transport" id="reconstruction-controls" role="group" aria-label="Scene 17 video and point cloud synchronized playback" data-frame-rate="5">
+            <button type="button" class="play-button" data-play aria-controls="source-video point-cloud" data-playing="false">
+              <svg class="icon-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M4.25 2.75L13 8L4.25 13.25V2.75Z"/>
+              </svg>
+              <svg class="icon-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="3.5" y="2.75" width="3.2" height="10.5" rx="0.8"/>
+                <rect x="9.3" y="2.75" width="3.2" height="10.5" rx="0.8"/>
+              </svg>
+              <span data-play-label>Play</span>
+            </button>
+            <div class="step-group">
+              <button type="button" class="step-button" data-step="-1" aria-label="Previous scene17 frame">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 3.5L5.5 8L10 12.5"/>
+                </svg>
+              </button>
+              <button type="button" class="step-button" data-step="1" aria-label="Next scene17 frame">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 3.5L10.5 8L6 12.5"/>
+                </svg>
+              </button>
+            </div>
+            <input type="range" min="0" max="20" value="0" step="any" data-seek aria-label="Scene 17 timeline frame">
+            <output data-position aria-live="off">00 / 19</output>
+          </div>
+          <p class="media-hint" id="cloud-help">Drag to orbit · Scroll or pinch to zoom · Double-click canvas or press R / 0 to reset · Arrow keys and + / &minus; supported.</p>
+          <p class="media-error" id="source-error" role="status" hidden>Failed to load the scene17 thermal sequence. Reload the page or verify local media files.</p>
+        </div>
       </div>
-      <p class="media-error" id="mask-error" role="status" hidden>Failed to load dynamic motion mask videos. Reload the page or verify local media files.</p>
     </section>
 
+    <!-- Section 9: BibTeX -->
     <section id="bibtex" class="content-section" aria-labelledby="bibtex-title">
       <div class="section-heading citation-heading">
         <div>
           <h2 id="bibtex-title">BibTeX</h2>
-          <p class="section-summary">Draft citation entry; update fields once preprint and archival details are published.</p>
+          <p class="section-summary">Citation entry for the anonymous ICML 2027 submission; update author and venue fields upon publication.</p>
         </div>
         <button type="button" id="copy-bibtex" class="btn btn-secondary">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -841,19 +1624,19 @@
   title  = {DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes},
   author = {Anonymous Authors},
   year   = {2027},
-  note   = {Under review at International Conference on Machine Learning (ICML 2027 Draft)}
+  note   = {Under review at International Conference on Machine Learning (ICML 2027)}
 }</code></pre>
       <p id="copy-status" class="copy-status" role="status" hidden></p>
     </section>
 
     <noscript>
-      <p class="noscript-banner">Enable JavaScript to interact with the 3D point cloud, synchronized playback controls, and split-wipe 2D frame comparator.</p>
+      <p class="noscript-banner">Enable JavaScript to inspect the synchronized 4D WebGL point clouds, linked 3D geometry comparisons, split-wipe rendering comparators, and interactive benchmark tables.</p>
     </noscript>
   </main>
 
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <span>DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes · ICML 2027 Draft Preview</span>
+      <span>DTGT: Feedforward 4D Reconstruction of Dynamic Thermal Scenes · ICML 2027 Submission Preview</span>
       <a href="#top" id="back-to-top" class="back-to-top">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M8 13V3"/>
@@ -863,5 +1646,20 @@
       </a>
     </div>
   </footer>
+
+  <dialog id="lightbox" class="figure-lightbox" aria-label="Enlarged figure preview">
+    <div class="lightbox-header">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+      <button type="button" id="close-lightbox" class="lightbox-close" aria-label="Close enlarged figure">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M3.5 3.5L12.5 12.5"/>
+          <path d="M12.5 3.5L3.5 12.5"/>
+        </svg>
+      </button>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightbox-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="">
+    </div>
+  </dialog>
 </body>
 </html>

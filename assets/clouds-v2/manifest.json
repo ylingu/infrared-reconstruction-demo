@@ -1,0 +1,1392 @@
+{
+  "input_frames": [
+    0,
+    5,
+    10,
+    15
+  ],
+  "target_frames": {
+    "17": 14,
+    "22": 2,
+    "12": 13,
+    "dynamic2": 8,
+    "dynamic9": 14,
+    "dynamic6": 9,
+    "flir8": 8,
+    "flir11": 2,
+    "flir17": 9
+  },
+  "detail_regions": {
+    "17": [
+      53,
+      91,
+      90,
+      90
+    ],
+    "22": [
+      159,
+      167,
+      90,
+      90
+    ],
+    "12": [
+      108,
+      53,
+      90,
+      90
+    ],
+    "dynamic2": [
+      55,
+      180,
+      90,
+      90
+    ],
+    "dynamic9": [
+      255,
+      62,
+      90,
+      90
+    ],
+    "dynamic6": [
+      198,
+      57,
+      90,
+      90
+    ],
+    "flir8": [
+      235,
+      198,
+      90,
+      90
+    ],
+    "flir11": [
+      344,
+      141,
+      90,
+      90
+    ],
+    "flir17": [
+      310,
+      158,
+      90,
+      90
+    ]
+  },
+  "methods": [
+    "anysplat",
+    "nopo4d",
+    "dggt",
+    "dtgt"
+  ],
+  "representation": "Visible target-time surface reconstructed from expected rendered depth. Not raw Gaussian centers or a watertight mesh.",
+  "color_modes": [
+    "target reference image (visualization only)",
+    "model rendering before image refinement"
+  ],
+  "display": "Target-camera axes, Y/Z flipped; each cloud centered at its median and divided by the 95th-percentile radial distance. Translation and uniform scale only; no shape fitting or ICP. Initial projection uses each predicted target camera intrinsics; relative orbit and zoom are linked.",
+  "sampling": "Every second pixel in both axes, finite positive depth and alpha > 0.05. No hole filling or method-specific geometric pruning.",
+  "binary_layout": "little-endian float32 [x,y,z,reference_r,reference_g,reference_b,render_r,render_g,render_b]",
+  "scenes": {
+    "17": {
+      "anysplat": {
+        "file": "scene17-anysplat.bin",
+        "count": 38073,
+        "center": [
+          -0.0008200363589861664,
+          0.0011873337456289902,
+          -0.9460108280181885
+        ],
+        "scale": 0.24848421429662668,
+        "intrinsics": [
+          [
+            1154.5079326629639,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            799.8129647254942,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          294
+        ],
+        "valid_fraction": 1.0,
+        "depth_percentiles": [
+          0.8398504108190536,
+          0.945870965719223,
+          1.0546319234371184
+        ]
+      },
+      "nopo4d": {
+        "file": "scene17-nopo4d.bin",
+        "count": 38061,
+        "center": [
+          -0.0008058638234482781,
+          0.0008501438058301986,
+          -0.9742491841316223
+        ],
+        "scale": 0.22841448742939127,
+        "intrinsics": [
+          [
+            1189.5006561279297,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            1149.6587544759116,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          294
+        ],
+        "valid_fraction": 0.9997767446747039,
+        "depth_percentiles": [
+          0.9007736974954605,
+          0.9740625321865082,
+          1.0940170121192931
+        ]
+      },
+      "dggt": {
+        "file": "scene17-dggt.bin",
+        "count": 38073,
+        "center": [
+          -0.000573959960591508,
+          0.0006203257806980667,
+          -0.9648548364639282
+        ],
+        "scale": 0.22141821269800027,
+        "intrinsics": [
+          [
+            1696.49267578125,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            1560.37841796875,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          294
+        ],
+        "valid_fraction": 1.0,
+        "depth_percentiles": [
+          0.8268172472715378,
+          0.9642300307750702,
+          1.1635676801204682
+        ]
+      },
+      "dtgt": {
+        "file": "scene17-dtgt.bin",
+        "count": 38073,
+        "center": [
+          -0.000573653558491441,
+          0.0006211933560599514,
+          -0.9659643173217773
+        ],
+        "scale": 0.2197230425012552,
+        "intrinsics": [
+          [
+            1696.49267578125,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            1560.37841796875,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          294
+        ],
+        "valid_fraction": 1.0,
+        "depth_percentiles": [
+          0.8236634039878845,
+          0.9653142690658569,
+          1.1623230266571045
+        ]
+      }
+    },
+    "22": {
+      "anysplat": {
+        "file": "scene22-anysplat.bin",
+        "count": 38073,
+        "center": [
+          -0.0007414637490502323,
+          0.0010665346015040077,
+          -0.9418620467185974
+        ],
+        "scale": 0.21071811749185357,
+        "intrinsics": [
+          [
+            1278.0084108352662,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            885.0330834388733,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          294
+        ],
+        "valid_fraction": 1.0,
+        "depth_percentiles": [
+          0.9183273857831955,
+          0.9420093297958374,
+          0.9854155993461609
+        ]
+      },
+      "nopo4d": {
+        "file": "scene22-nopo4d.bin",
+        "count": 38067,
+        "center": [
+          -0.0013348041055508866,
+          0.0013185660844496575,
+          -0.9555597305297852
+        ],
+        "scale": 0.35448519665763234,
+        "intrinsics": [
+          [
+            721.7755550384521,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            725.6151692708333,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          294
+        ],
+        "valid_fraction": 0.9998621070049641,
+        "depth_percentiles": [
+          0.8622085928916932,
+          0.955605685710907,
+          1.0212205171585083
+        ]
+      },
+      "dggt": {
+        "file": "scene22-dggt.bin",
+        "count": 38073,
+        "center": [
+          -0.00040399617981527747,
+          0.0004479718837027344,
+          -0.9570095539093018
+        ],
+        "scale": 0.14914206047746656,
+        "intrinsics": [
+          [
+            2467.10107421875,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            2178.4853515625,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          294
+        ],
+        "valid_fraction": 1.0,
+        "depth_percentiles": [
+          0.8382744759321212,
+          0.9567103981971741,
+          1.107903195619583
+        ]
+      },
+      "dtgt": {
+        "file": "scene22-dtgt.bin",
+        "count": 38073,
+        "center": [
+          -0.00040390488002602434,
+          0.00044816004297769385,
+          -0.9570359587669373
+        ],
+        "scale": 0.15044560708850926,
+        "intrinsics": [
+          [
+            2467.10107421875,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            2178.4853515625,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          294
+        ],
+        "valid_fraction": 1.0,
+        "depth_percentiles": [
+          0.8383880704641342,
+          0.9566153883934021,
+          1.1123169219493867
+        ]
+      }
+    },
+    "12": {
+      "anysplat": {
+        "file": "scene12-anysplat.bin",
+        "count": 38073,
+        "center": [
+          -0.0009383347348554783,
+          0.0013633411890583234,
+          -0.879172682762146
+        ],
+        "scale": 0.3366527386291385,
+        "intrinsics": [
+          [
+            960.5991530895233,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            650.2909864425659,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          294
+        ],
+        "valid_fraction": 1.0,
+        "depth_percentiles": [
+          0.7244149327278138,
+          0.8784914612770081,
+          1.1149255776405333
+        ]
+      },
+      "nopo4d": {
+        "file": "scene12-nopo4d.bin",
+        "count": 38073,
+        "center": [
+          -0.0014965841482294966,
+          0.0015060856778784195,
+          -0.9224663376808167
+        ],
+        "scale": 0.3869407654261269,
+        "intrinsics": [
+          [
+            628.2788398742675,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            622.5889607747397,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          294
+        ],
+        "valid_fraction": 1.0,
+        "depth_percentiles": [
+          0.7944837987422944,
+          0.9221071004867554,
+          1.1066068518161774
+        ]
+      },
+      "dggt": {
+        "file": "scene12-dggt.bin",
+        "count": 38073,
+        "center": [
+          -0.00023620403034195318,
+          0.00029629244604224836,
+          -0.963003933429718
+        ],
+        "scale": 0.1734802430324311,
+        "intrinsics": [
+          [
+            4121.00439453125,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            3281.339111328125,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          294
+        ],
+        "valid_fraction": 1.0,
+        "depth_percentiles": [
+          0.8569369482994079,
+          0.9625738561153412,
+          1.1571583616733552
+        ]
+      },
+      "dtgt": {
+        "file": "scene12-dtgt.bin",
+        "count": 38073,
+        "center": [
+          -0.00023572411344253627,
+          0.0002959474792568924,
+          -0.9622716903686523
+        ],
+        "scale": 0.17609714210560032,
+        "intrinsics": [
+          [
+            4121.00439453125,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            3281.339111328125,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          294
+        ],
+        "valid_fraction": 1.0,
+        "depth_percentiles": [
+          0.8562577313184738,
+          0.9617918133735657,
+          1.159351063966751
+        ]
+      }
+    },
+    "dynamic2": {
+      "anysplat": {
+        "file": "dynamic2-anysplat.bin",
+        "count": 45325,
+        "center": [
+          -0.0011737867354591174,
+          0.0014945724999101476,
+          -0.9591583013534546
+        ],
+        "scale": 0.3364228677679368,
+        "intrinsics": [
+          [
+            829.1530394554138,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            651.1887776851654,
+            175.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          350
+        ],
+        "valid_fraction": 1.0
+      },
+      "nopo4d": {
+        "file": "dynamic2-nopo4d.bin",
+        "count": 45325,
+        "center": [
+          -0.0010695976865583911,
+          0.001006885986188441,
+          -0.9764987230300903
+        ],
+        "scale": 0.28017143979892684,
+        "intrinsics": [
+          [
+            915.84033203125,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            971.64553687686,
+            175.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          350
+        ],
+        "valid_fraction": 1.0
+      },
+      "dggt": {
+        "file": "dynamic2-dggt.bin",
+        "count": 45325,
+        "center": [
+          -0.0012217595347602805,
+          0.0011762111089398675,
+          -0.6583711504936218
+        ],
+        "scale": 1.1342396916021626,
+        "intrinsics": [
+          [
+            695.5715942382812,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            658.83642578125,
+            175.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          350
+        ],
+        "valid_fraction": 1.0
+      },
+      "dtgt": {
+        "file": "dynamic2-dtgt.bin",
+        "count": 45325,
+        "center": [
+          -0.0012208649004786243,
+          0.0012889353145212334,
+          -0.655303955078125
+        ],
+        "scale": 1.1536501100159207,
+        "intrinsics": [
+          [
+            695.5715942382812,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            658.83642578125,
+            175.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          350
+        ],
+        "valid_fraction": 1.0
+      }
+    },
+    "dynamic9": {
+      "anysplat": {
+        "file": "dynamic9-anysplat.bin",
+        "count": 45325,
+        "center": [
+          -0.0013384163421556,
+          0.001969160672666647,
+          -1.0601167678833008
+        ],
+        "scale": 0.45357597467947836,
+        "intrinsics": [
+          [
+            713.1735144615174,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            544.9396586418152,
+            175.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          350
+        ],
+        "valid_fraction": 1.0
+      },
+      "nopo4d": {
+        "file": "dynamic9-nopo4d.bin",
+        "count": 45325,
+        "center": [
+          -0.0005885669763131514,
+          0.0008786783451283732,
+          -0.31429246068000793
+        ],
+        "scale": 1.4318096704661565,
+        "intrinsics": [
+          [
+            407.45501232147217,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            436.52659824916293,
+            175.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          350
+        ],
+        "valid_fraction": 1.0
+      },
+      "dggt": {
+        "file": "dynamic9-dggt.bin",
+        "count": 45325,
+        "center": [
+          -0.0007024650484329514,
+          0.0008433528410096425,
+          -0.6325470805168152
+        ],
+        "scale": 1.3611420244139003,
+        "intrinsics": [
+          [
+            910.8477172851562,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            828.3042602539062,
+            175.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          350
+        ],
+        "valid_fraction": 1.0
+      },
+      "dtgt": {
+        "file": "dynamic9-dtgt.bin",
+        "count": 45306,
+        "center": [
+          -0.0008698688533918808,
+          0.0008299701167372997,
+          -0.6218734383583069
+        ],
+        "scale": 1.3680869308843946,
+        "intrinsics": [
+          [
+            910.8477172851562,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            828.3042602539062,
+            175.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          350
+        ],
+        "valid_fraction": 0.9996083838940982
+      }
+    },
+    "dynamic6": {
+      "anysplat": {
+        "file": "dynamic6-anysplat.bin",
+        "count": 45325,
+        "center": [
+          -0.0009534040681433564,
+          0.0013652358346271285,
+          -0.720099151134491
+        ],
+        "scale": 0.6361169380694691,
+        "intrinsics": [
+          [
+            627.9668256282806,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            473.0732107162475,
+            175.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          350
+        ],
+        "valid_fraction": 1.0
+      },
+      "nopo4d": {
+        "file": "dynamic6-nopo4d.bin",
+        "count": 45325,
+        "center": [
+          -0.00029961858411190194,
+          0.0006047899449277292,
+          -0.22028738260269165
+        ],
+        "scale": 1.7443483251065595,
+        "intrinsics": [
+          [
+            396.4501714706421,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            424.9174208868117,
+            175.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          350
+        ],
+        "valid_fraction": 1.0
+      },
+      "dggt": {
+        "file": "dynamic6-dggt.bin",
+        "count": 45325,
+        "center": [
+          -0.0004226473057797886,
+          0.0004910144351913392,
+          -0.6551966071128845
+        ],
+        "scale": 1.5065534130991827,
+        "intrinsics": [
+          [
+            1618.363037109375,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            1386.4552001953125,
+            175.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          350
+        ],
+        "valid_fraction": 1.0
+      },
+      "dtgt": {
+        "file": "dynamic6-dtgt.bin",
+        "count": 45325,
+        "center": [
+          -0.0004223739847049046,
+          0.0004898125923840091,
+          -0.6438188552856445
+        ],
+        "scale": 1.516231885803364,
+        "intrinsics": [
+          [
+            1618.363037109375,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            1386.4552001953125,
+            175.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          350
+        ],
+        "valid_fraction": 1.0
+      }
+    },
+    "flir8": {
+      "anysplat": {
+        "file": "flir8-anysplat.bin",
+        "count": 54390,
+        "center": [
+          -0.0013310479449138838,
+          0.0017638055877470288,
+          -1.1854985356330872
+        ],
+        "scale": 1.3547492409663575,
+        "intrinsics": [
+          [
+            643.6628787994384,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            539.0451879501343,
+            210.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          420
+        ],
+        "valid_fraction": 1.0
+      },
+      "nopo4d": {
+        "file": "flir8-nopo4d.bin",
+        "count": 54390,
+        "center": [
+          -0.0010011188253149332,
+          0.001478462979843408,
+          -0.9169661402702332
+        ],
+        "scale": 0.966736023169068,
+        "intrinsics": [
+          [
+            537.0102912902832,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            535.7102895883413,
+            209.99999999999997
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          420
+        ],
+        "valid_fraction": 1.0
+      },
+      "dggt": {
+        "file": "flir8-dggt.bin",
+        "count": 54390,
+        "center": [
+          -0.000796291143160946,
+          0.001054351187952468,
+          -1.021157681941986
+        ],
+        "scale": 1.5874639055899051,
+        "intrinsics": [
+          [
+            906.54248046875,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            840.6014404296875,
+            210.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          420
+        ],
+        "valid_fraction": 1.0
+      },
+      "dtgt": {
+        "file": "flir8-dtgt.bin",
+        "count": 54390,
+        "center": [
+          -0.0008097761250232816,
+          0.001069160683162651,
+          -1.050869882106781
+        ],
+        "scale": 1.565144814101015,
+        "intrinsics": [
+          [
+            906.54248046875,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            840.6014404296875,
+            210.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          420
+        ],
+        "valid_fraction": 1.0
+      }
+    },
+    "flir11": {
+      "anysplat": {
+        "file": "flir11-anysplat.bin",
+        "count": 54390,
+        "center": [
+          -0.0013860056337611562,
+          0.0013827050798085345,
+          -0.9439785480499268
+        ],
+        "scale": 1.4992392943351884,
+        "intrinsics": [
+          [
+            665.0637190818786,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            566.2844195365906,
+            210.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          420
+        ],
+        "valid_fraction": 1.0
+      },
+      "nopo4d": {
+        "file": "flir11-nopo4d.bin",
+        "count": 54390,
+        "center": [
+          -0.0006966678869427057,
+          0.0002512887476213527,
+          -0.6650492250919342
+        ],
+        "scale": 1.6643897515066375,
+        "intrinsics": [
+          [
+            478.4341257095337,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            473.76449819711536,
+            209.99999999999997
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          420
+        ],
+        "valid_fraction": 1.0
+      },
+      "dggt": {
+        "file": "flir11-dggt.bin",
+        "count": 54390,
+        "center": [
+          -0.0009022538641227512,
+          0.0009765445144684914,
+          -0.8305456936359406
+        ],
+        "scale": 2.2281831305985835,
+        "intrinsics": [
+          [
+            869.6574096679688,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            804.60009765625,
+            210.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          420
+        ],
+        "valid_fraction": 1.0
+      },
+      "dtgt": {
+        "file": "flir11-dtgt.bin",
+        "count": 54390,
+        "center": [
+          -0.0009014032457990429,
+          0.0010084203126204394,
+          -0.8376858830451965
+        ],
+        "scale": 2.198564143769033,
+        "intrinsics": [
+          [
+            869.6574096679688,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            804.60009765625,
+            210.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          420
+        ],
+        "valid_fraction": 1.0
+      }
+    },
+    "flir17": {
+      "anysplat": {
+        "file": "flir17-anysplat.bin",
+        "count": 54390,
+        "center": [
+          -0.001401560354632829,
+          0.001382756907542559,
+          -0.8785181939601898
+        ],
+        "scale": 1.2384655522401335,
+        "intrinsics": [
+          [
+            646.6363834381103,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            536.5500340461731,
+            210.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          420
+        ],
+        "valid_fraction": 1.0
+      },
+      "nopo4d": {
+        "file": "flir17-nopo4d.bin",
+        "count": 54390,
+        "center": [
+          -0.001238231795596633,
+          0.0013974167676115044,
+          -0.7610208690166473
+        ],
+        "scale": 0.8170604816807429,
+        "intrinsics": [
+          [
+            511.6893901824951,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            510.71913264347944,
+            210.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          420
+        ],
+        "valid_fraction": 1.0
+      },
+      "dggt": {
+        "file": "flir17-dggt.bin",
+        "count": 54390,
+        "center": [
+          -0.0008957878136031244,
+          0.001015418424145098,
+          -0.8420201241970062
+        ],
+        "scale": 1.85644827127619,
+        "intrinsics": [
+          [
+            880.8203125,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            810.0318603515625,
+            210.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          420
+        ],
+        "valid_fraction": 1.0
+      },
+      "dtgt": {
+        "file": "flir17-dtgt.bin",
+        "count": 54390,
+        "center": [
+          -0.0008834647651610947,
+          0.0010153083691766263,
+          -0.8437135219573975
+        ],
+        "scale": 1.886930947081123,
+        "intrinsics": [
+          [
+            880.8203125,
+            0.0,
+            259.0
+          ],
+          [
+            0.0,
+            810.0318603515625,
+            210.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "raw_resolution": [
+          518,
+          420
+        ],
+        "valid_fraction": 1.0
+      }
+    }
+  },
+  "cases": {
+    "17": {
+      "dataset": "DUT-VTUAV",
+      "demo": 1,
+      "reference": "scene17-reference.webp"
+    },
+    "22": {
+      "dataset": "DUT-VTUAV",
+      "demo": 2,
+      "reference": "scene22-reference.webp"
+    },
+    "12": {
+      "dataset": "DUT-VTUAV",
+      "demo": 3,
+      "reference": "scene12-reference.webp"
+    },
+    "dynamic2": {
+      "dataset": "Dynamic-LTR",
+      "demo": 1,
+      "reference": "dynamic2-reference.webp",
+      "saved_scene": 2,
+      "source_images": "/data1/lijunbo/dtgt/data/Dynamic_LTR/scene13/images"
+    },
+    "dynamic9": {
+      "dataset": "Dynamic-LTR",
+      "demo": 2,
+      "reference": "dynamic9-reference.webp",
+      "saved_scene": 9,
+      "source_images": "/data1/lijunbo/dtgt/data/Dynamic_LTR/scene26/images"
+    },
+    "dynamic6": {
+      "dataset": "Dynamic-LTR",
+      "demo": 3,
+      "reference": "dynamic6-reference.webp",
+      "saved_scene": 6,
+      "source_images": "/data1/lijunbo/dtgt/data/Dynamic_LTR/scene22/images"
+    },
+    "flir8": {
+      "dataset": "FLIR-ADAS",
+      "demo": 1,
+      "reference": "flir8-reference.webp",
+      "saved_scene": 8,
+      "source_images": "/data1/lijunbo/dtgt/data/FLIR_ADAS_test20/scene08/images"
+    },
+    "flir11": {
+      "dataset": "FLIR-ADAS",
+      "demo": 2,
+      "reference": "flir11-reference.webp",
+      "saved_scene": 11,
+      "source_images": "/data1/lijunbo/dtgt/data/FLIR_ADAS_test20/scene11/images"
+    },
+    "flir17": {
+      "dataset": "FLIR-ADAS",
+      "demo": 3,
+      "reference": "flir17-reference.webp",
+      "saved_scene": 17,
+      "source_images": "/data1/lijunbo/dtgt/data/FLIR_ADAS_test20/scene17/images"
+    }
+  },
+  "protocol_by_dataset": {
+    "Dynamic-LTR": {
+      "nopo4d_average_poses": true
+    },
+    "FLIR-ADAS": {
+      "nopo4d_average_poses": false
+    },
+    "DUT-VTUAV": {
+      "nopo4d_average_poses": false
+    }
+  },
+  "viewer_default": "Front target-camera perspective; shared detail ROI by default, full front scene optional."
+}
