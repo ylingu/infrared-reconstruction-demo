@@ -1403,31 +1403,152 @@ reducedMotionQuery.addEventListener('change', (event) => {
    Accessible High-Res Figure Lightbox (<dialog>)
    ============================================================ */
 const lightbox = document.querySelector('#lightbox');
+const lightboxHeader = lightbox?.querySelector('.lightbox-header');
+const lightboxBody = document.querySelector('#lightbox-body');
 const lightboxImg = document.querySelector('#lightbox-image');
 const lightboxCaption = document.querySelector('#lightbox-caption');
+const lightboxStatus = document.querySelector('#lightbox-status');
+const lightboxZoom = document.querySelector('#zoom-lightbox');
+const lightboxZoomLabel = document.querySelector('#zoom-lightbox-label');
 const lightboxClose = document.querySelector('#close-lightbox');
+const LIGHTBOX_EMPTY_SRC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E";
 let lastEnlargeTrigger = null;
+let lightboxLoadSeq = 0;
+
+function makeLightboxPlaceholder(width, height) {
+  const w = Math.max(1, Math.round(Number(width) || 1));
+  const h = Math.max(1, Math.round(Number(height) || 1));
+  return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'/%3E`;
+}
 
 if (lightbox && lightboxImg && lightboxCaption && lightboxClose) {
+  const syncLightboxBounds = () => {
+    if (!lightbox.open) return;
+    const headerHeight = lightboxHeader ? Math.ceil(lightboxHeader.getBoundingClientRect().height) : 64;
+    const maxDialogHeight = Math.floor(window.innerHeight * 0.92);
+    const bodyMaxHeight = Math.max(120, maxDialogHeight - headerHeight - 2);
+    lightbox.style.setProperty('--lightbox-body-max-h', `${bodyMaxHeight}px`);
+  };
+
+  const setLightboxZoom = (zoomed) => {
+    lightbox.dataset.zoomed = String(zoomed);
+    if (lightboxZoom) {
+      lightboxZoom.setAttribute('aria-pressed', String(zoomed));
+      lightboxZoom.setAttribute('aria-label', zoomed ? 'Fit diagram to viewport' : 'Zoom diagram to full size');
+    }
+    if (lightboxZoomLabel) {
+      lightboxZoomLabel.textContent = zoomed ? 'Fit' : '100%';
+    }
+    if (lightboxBody) {
+      lightboxBody.scrollTop = 0;
+      lightboxBody.scrollLeft = 0;
+    }
+  };
+
+  const toggleLightboxZoom = () => {
+    if (lightbox.dataset.loading === 'true' || lightboxImg.hidden) return;
+    setLightboxZoom(lightbox.dataset.zoomed !== 'true');
+  };
+
+  const showLightboxStatus = (message, isError = false) => {
+    if (!lightboxStatus) return;
+    lightboxStatus.textContent = message;
+    lightboxStatus.classList.toggle('is-error', isError);
+    lightboxStatus.hidden = false;
+  };
+
+  const hideLightboxStatus = () => {
+    if (!lightboxStatus) return;
+    lightboxStatus.textContent = '';
+    lightboxStatus.classList.remove('is-error');
+    lightboxStatus.hidden = true;
+  };
+
   document.querySelectorAll('[data-enlarge]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
+      const seq = ++lightboxLoadSeq;
       lastEnlargeTrigger = trigger;
-      lightboxImg.src = trigger.dataset.enlarge;
-      lightboxImg.alt = trigger.dataset.caption || '';
-      lightboxCaption.textContent = trigger.dataset.caption || '';
+      const targetSrc = trigger.dataset.enlarge;
+      const caption = trigger.dataset.caption || '';
+      const sourceImg = trigger.closest('.paper-figure')?.querySelector('img');
+      const intrinsicW = Number(sourceImg?.getAttribute('width')) || sourceImg?.naturalWidth || 0;
+      const intrinsicH = Number(sourceImg?.getAttribute('height')) || sourceImg?.naturalHeight || 0;
+
+      lightboxCaption.textContent = caption;
+      lightboxImg.alt = caption;
+      lightboxImg.hidden = false;
+      setLightboxZoom(false);
+      hideLightboxStatus();
+
+      if (intrinsicW > 0) {
+        lightbox.style.setProperty('--lightbox-natural-w', `${intrinsicW}px`);
+      } else {
+        lightbox.style.removeProperty('--lightbox-natural-w');
+      }
+
+      const sourceMatches =
+        Boolean(sourceImg) &&
+        sourceImg.complete &&
+        sourceImg.naturalWidth > 0 &&
+        new URL(sourceImg.src, window.location.href).href === new URL(targetSrc, window.location.href).href;
+
+      if (sourceMatches) {
+        lightbox.dataset.loading = 'false';
+        lightboxImg.src = targetSrc;
+      } else {
+        lightbox.dataset.loading = 'true';
+        lightboxImg.src = intrinsicW > 0 && intrinsicH > 0 ? makeLightboxPlaceholder(intrinsicW, intrinsicH) : LIGHTBOX_EMPTY_SRC;
+        showLightboxStatus('Loading figure…', false);
+        const preload = new Image();
+        preload.onload = () => {
+          if (seq !== lightboxLoadSeq) return;
+          lightboxImg.src = targetSrc;
+          lightbox.dataset.loading = 'false';
+          hideLightboxStatus();
+          if (!intrinsicW && preload.naturalWidth > 1) {
+            lightbox.style.setProperty('--lightbox-natural-w', `${preload.naturalWidth}px`);
+          }
+          syncLightboxBounds();
+        };
+        preload.onerror = () => {
+          if (seq !== lightboxLoadSeq) return;
+          lightbox.dataset.loading = 'false';
+          lightboxImg.hidden = true;
+          showLightboxStatus('Failed to load enlarged figure. Reload the page or verify local media files.', true);
+          syncLightboxBounds();
+        };
+        preload.src = targetSrc;
+      }
+
       if (typeof lightbox.showModal === 'function') {
         lightbox.showModal();
       } else {
         lightbox.setAttribute('open', '');
       }
+      syncLightboxBounds();
+      requestAnimationFrame(syncLightboxBounds);
     });
   });
+
+  lightboxZoom?.addEventListener('click', toggleLightboxZoom);
+  lightboxImg.addEventListener('click', toggleLightboxZoom);
+  window.addEventListener('resize', syncLightboxBounds);
+
+  const resetLightboxState = () => {
+    lightboxLoadSeq++;
+    setLightboxZoom(false);
+    lightbox.dataset.loading = 'false';
+    lightboxImg.hidden = false;
+    lightboxImg.src = LIGHTBOX_EMPTY_SRC;
+    hideLightboxStatus();
+  };
 
   const closeLightbox = () => {
     if (typeof lightbox.close === 'function') {
       lightbox.close();
     } else {
       lightbox.removeAttribute('open');
+      resetLightboxState();
       lastEnlargeTrigger?.focus?.();
     }
   };
@@ -1446,6 +1567,7 @@ if (lightbox && lightboxImg && lightboxCaption && lightboxClose) {
     }
   });
   lightbox.addEventListener('close', () => {
+    resetLightboxState();
     lastEnlargeTrigger?.focus?.();
   });
 }
