@@ -29,6 +29,11 @@
   };
 
   const MAX_CACHE_SCENES = 5;
+  const SHARED_FOCAL_RATIO = 1.35;
+  const MAX_SCENE_DEPTH_SPAN = 0.65;
+  const DEPTH_CLAMP_MIN = 0.25;
+  const DEPTH_CLAMP_MAX = 2.2;
+  const REF_METHOD = 'dtgt';
   const cacheOrder = [];
   const sceneCache = new Map();
 
@@ -61,38 +66,46 @@
     attribute vec3 modelColor;
     uniform vec2 rotation;
     uniform vec2 pan;
-    uniform vec3 center;
+    uniform vec3 rawCenter;
+    uniform float rawScale;
+    uniform vec2 rayScale;
+    uniform vec2 rayOffset;
+    uniform vec2 depthGauge;
+    uniform vec3 pivot;
     uniform vec4 projection;
     uniform float zoom;
     uniform float aspect;
     uniform float pointSize;
     uniform float colorMode;
-    uniform float overview;
-    uniform vec4 orbitFit;
     varying vec3 color;
     void main() {
+      vec3 raw = position * rawScale + rawCenter;
+      float zRaw = max(1e-4, -raw.z);
+      vec2 ray = vec2(raw.x * rayScale.x, raw.y * rayScale.y) / zRaw + rayOffset;
+      float zView = clamp(depthGauge.x * zRaw + depthGauge.y, ${DEPTH_CLAMP_MIN.toFixed(2)}, ${DEPTH_CLAMP_MAX.toFixed(2)});
+      vec3 pCam = vec3(ray * zView, -zView);
+      vec3 rel = pCam - pivot;
       float cy = cos(rotation.x), sy = sin(rotation.x);
       float cp = cos(rotation.y), sp = sin(rotation.y);
-      vec3 p = vec3(cy * position.x + sy * position.z, position.y, -sy * position.x + cy * position.z);
-      p = vec3(p.x, cp * p.y - sp * p.z, sp * p.y + cp * p.z);
-      vec3 orbit = p;
-      p += center;
+      vec3 r = vec3(cy * rel.x + sy * rel.z, rel.y, -sy * rel.x + cy * rel.z);
+      r = vec3(r.x, cp * r.y - sp * r.z, sp * r.y + cp * r.z);
+      vec3 p = r + pivot;
       float d = -p.z;
-      gl_Position = vec4(
-        (projection.x * p.x + projection.z * d) * zoom + pan.x * d / aspect,
-        (projection.y * p.y + projection.w * d) * zoom + pan.y * d,
-        1.00002 * d - 0.002,
-        d
-      );
-      if (overview > 0.5) {
+      if (d <= 0.08) {
+        gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+        gl_PointSize = 0.0;
+      } else {
+        float nearP = 0.05;
+        float farP = 20.0;
+        float zClip = ((farP + nearP) * d - 2.0 * farP * nearP) / (farP - nearP);
         gl_Position = vec4(
-          ((orbit.x - orbitFit.x) * orbitFit.z * zoom + pan.x) / aspect,
-          (orbit.y - orbitFit.y) * orbitFit.z * zoom + pan.y,
-          -orbit.z / orbitFit.w,
-          1.0
+          (projection.x * p.x + projection.z * d) * zoom + pan.x * d / aspect,
+          (projection.y * p.y + projection.w * d) * zoom + pan.y * d,
+          zClip,
+          d
         );
+        gl_PointSize = pointSize;
       }
-      gl_PointSize = pointSize;
       color = mix(referenceColor, modelColor, colorMode);
     }
   `;
@@ -161,8 +174,8 @@
 
     const uniforms = {};
     [
-      'rotation', 'pan', 'center', 'projection', 'zoom',
-      'aspect', 'pointSize', 'colorMode', 'overview', 'orbitFit',
+      'rotation', 'pan', 'rawCenter', 'rawScale', 'rayScale', 'rayOffset',
+      'depthGauge', 'pivot', 'projection', 'zoom', 'aspect', 'pointSize', 'colorMode',
     ].forEach((n) => {
       uniforms[n] = gl.getUniformLocation(program, n);
     });
@@ -183,7 +196,7 @@
       throw new Error('WebGL is unavailable in this browser. Enable hardware acceleration to inspect interactive 3D point clouds.');
     }
 
-    const view = { method, canvas, gl, program: null, buffer: null, u: {}, count: 0, info: null, bounds: null };
+    const view = { method, canvas, gl, program: null, buffer: null, u: {}, count: 0, info: null, calib: null };
     setupGLResources(view);
     views.push(view);
 
@@ -196,11 +209,15 @@
         setupGLResources(view);
         if (loadedScene && sceneCache.has(loadedScene)) {
           const idx = METHODS.indexOf(method);
-          const arr = sceneCache.get(loadedScene)?.[idx];
+          const cached = sceneCache.get(loadedScene);
+          const arr = cached?.buffers?.[idx];
           if (arr) {
             view.gl.bindBuffer(view.gl.ARRAY_BUFFER, view.buffer);
             view.gl.bufferData(view.gl.ARRAY_BUFFER, arr, view.gl.STATIC_DRAW);
             view.count = arr.length / 9;
+          }
+          if (cached?.calibrations?.[idx]) {
+            view.calib = cached.calibrations[idx];
           }
         }
         clearError();
@@ -221,7 +238,7 @@
     canvas.addEventListener('pointerdown', (event) => {
       if (event.pointerType === 'mouse' && event.button !== 0 && event.button !== 2) return;
       canvas.focus({ preventScroll: true });
-      canvas.setPointerCapture(event.pointerId);
+      try { canvas.setPointerCapture(event.pointerId); } catch {}
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (pointers.size === 1) {
         dragState = {
@@ -267,7 +284,19 @@
 
     const releasePointer = (event) => {
       pointers.delete(event.pointerId);
-      if (pointers.size === 0) dragState = null;
+      if (pointers.size === 1) {
+        const remaining = pointers.values().next().value;
+        dragState = {
+          x: remaining.x,
+          y: remaining.y,
+          yaw,
+          pitch,
+          pan: [...pan],
+          isPan: false,
+        };
+      } else {
+        dragState = null;
+      }
     };
     canvas.addEventListener('pointerup', releasePointer);
     canvas.addEventListener('pointercancel', releasePointer);
@@ -277,7 +306,7 @@
 
     canvas.addEventListener('wheel', (event) => {
       event.preventDefault();
-      const delta = event.deltaMode === 1 ? event.deltaY * 18 : event.deltaY;
+      const delta = event.deltaMode === 1 ? event.deltaY * 18 : event.deltaMode === 2 ? event.deltaY * 240 : event.deltaY;
       zoom = Math.max(0.25, Math.min(10, zoom * Math.exp(-Math.max(-400, Math.min(400, delta)) * 0.0012)));
       drawAll();
     }, { passive: false });
@@ -354,29 +383,26 @@
       gl.viewport(0, 0, w, h);
       gl.useProgram(v.program);
 
-      if (v.info) {
-        const info = v.info;
-        const K = info.intrinsics;
-        const [iw, ih] = info.raw_resolution;
+      if (v.info && v.calib) {
+        const c = v.calib;
+        const [iw, ih] = v.info.raw_resolution;
         const aspect = w / h;
         const fit = Math.min(1, aspect / (iw / ih));
         const fitx = (fit * (iw / ih)) / aspect;
-        gl.uniform3f(u.center, info.center[0] / info.scale, info.center[1] / info.scale, info.center[2] / info.scale);
+        const piv = detailMode ? c.roiPivot : c.fullPivot;
+        gl.uniform3f(u.rawCenter, c.rawCenter[0], c.rawCenter[1], c.rawCenter[2]);
+        gl.uniform1f(u.rawScale, c.rawScale);
+        gl.uniform2f(u.rayScale, c.rayScale[0], c.rayScale[1]);
+        gl.uniform2f(u.rayOffset, c.rayOffset[0], c.rayOffset[1]);
+        gl.uniform2f(u.depthGauge, c.depthGauge[0], c.depthGauge[1]);
+        gl.uniform3f(u.pivot, piv[0], piv[1], piv[2]);
         gl.uniform4f(
           u.projection,
-          ((2 * K[0][0]) / iw) * fitx,
-          ((2 * K[1][1]) / ih) * fit,
-          ((2 * K[0][2]) / iw - 1) * fitx,
-          (1 - (2 * K[1][2]) / ih) * fit,
+          ((2 * c.sharedFocal) / iw) * fitx,
+          ((2 * c.sharedFocal) / ih) * fit,
+          0,
+          0,
         );
-      }
-
-      gl.uniform1f(u.overview, 0);
-      if (v.bounds) {
-        const b = v.bounds;
-        const aspect = w / h;
-        const factor = Math.min((1.75 * aspect) / Math.max(0.001, b[2] - b[0]), 1.75 / Math.max(0.001, b[3] - b[1]));
-        gl.uniform4f(u.orbitFit, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, factor, b[4]);
       }
 
       gl.uniform2f(u.rotation, yaw, pitch);
@@ -426,22 +452,245 @@
     }
   }
 
-  async function fetchSceneBuffers(sceneKey) {
+  function sortedQuantile(sorted, p) {
+    if (!sorted.length) return 1;
+    const idx = Math.min(sorted.length - 1, Math.max(0, Math.floor(p * (sorted.length - 1))));
+    return sorted[idx];
+  }
+
+  function sortedTrimmedMean(sorted, loP = 0.05, hiP = 0.95) {
+    if (!sorted.length) return 1;
+    const lo = Math.floor(loP * (sorted.length - 1));
+    const hi = Math.max(lo, Math.floor(hiP * (sorted.length - 1)));
+    let sum = 0;
+    for (let i = lo; i <= hi; i += 1) sum += sorted[i];
+    return sum / (hi - lo + 1);
+  }
+
+  function fitDepthGauge(zSrcGrid, zRefGrid) {
+    const srcVals = [];
+    const refVals = [];
+    const len = Math.min(zSrcGrid.length, zRefGrid.length);
+    for (let i = 0; i < len; i += 1) {
+      const zs = zSrcGrid[i];
+      const zr = zRefGrid[i];
+      if (zs > 0 && zr > 0) {
+        srcVals.push(zs);
+        refVals.push(zr);
+      }
+    }
+    if (srcVals.length < 20) return [1, 0];
+
+    const sSorted = Float32Array.from(srcVals).sort();
+    const rSorted = Float32Array.from(refVals).sort();
+    const sP005 = sortedQuantile(sSorted, 0.005);
+    const sP01 = sortedQuantile(sSorted, 0.01);
+    const sLo = sortedQuantile(sSorted, 0.05);
+    const sHi = sortedQuantile(sSorted, 0.95);
+    const rP01 = sortedQuantile(rSorted, 0.01);
+    const rLo = sortedQuantile(rSorted, 0.05);
+    const rHi = sortedQuantile(rSorted, 0.95);
+    const medX = sortedQuantile(sSorted, 0.5);
+    const medY = sortedQuantile(rSorted, 0.5);
+
+    let n = 0;
+    let sx = 0;
+    let sy = 0;
+    let sxx = 0;
+    let syy = 0;
+    let sxy = 0;
+    for (let i = 0; i < srcVals.length; i += 1) {
+      const x = srcVals[i];
+      const y = refVals[i];
+      if (x >= sLo && x <= sHi && y >= rLo && y <= rHi) {
+        n += 1;
+        sx += x;
+        sy += y;
+        sxx += x * x;
+        syy += y * y;
+        sxy += x * y;
+      }
+    }
+    if (n < 10) return [medY / Math.max(1e-6, medX), 0];
+
+    const varX = n * sxx - sx * sx;
+    const varY = n * syy - sy * sy;
+    const cov = n * sxy - sx * sy;
+    const corr = varX > 1e-12 && varY > 1e-12 ? cov / Math.sqrt(varX * varY) : 0;
+    const meanX = sx / n;
+    const meanY = sy / n;
+
+    // Strictly monotonic positive linear gauge (a > 0): aligns global depth scale & shift
+    // while guarding near-tail quantiles (p05, p01, p005) against negative/clamped blowup.
+    let a = corr >= 0.25 && cov > 0 ? cov / varX : medY / Math.max(1e-6, medX);
+    let b = meanY - a * meanX;
+
+    const minP05 = Math.max(0.65 * rLo, 0.45);
+    const minP01 = Math.max(0.75 * rP01, 0.55);
+    const minP005 = Math.max(0.65 * rP01, 0.48);
+    let aMax = Infinity;
+    if (meanX > sLo + 1e-5 && meanY > minP05) aMax = Math.min(aMax, (meanY - minP05) / (meanX - sLo));
+    if (meanX > sP01 + 1e-5 && meanY > minP01) aMax = Math.min(aMax, (meanY - minP01) / (meanX - sP01));
+    if (meanX > sP005 + 1e-5 && meanY > minP005) aMax = Math.min(aMax, (meanY - minP005) / (meanX - sP005));
+    if (a > aMax) {
+      a = Math.max(0.05, aMax);
+      b = meanY - a * meanX;
+    }
+    return [a, b];
+  }
+
+  function calibrateSceneClouds(entries, buffers, roi) {
+    const rawStats = METHODS.map((method, idx) => {
+      const info = entries[method];
+      const arr = buffers[idx];
+      const [iw, ih] = info.raw_resolution;
+      const K = info.intrinsics;
+      const fx = K[0][0];
+      const fy = K[1][1];
+      const cx = K[0][2];
+      const cy = K[1][2];
+      const C = info.center;
+      const s = info.scale;
+      const zGrid = new Float32Array(iw * ih);
+      const zs = [];
+
+      for (let j = 0; j < arr.length; j += 9) {
+        const X = arr[j] * s + C[0];
+        const Y = arr[j + 1] * s + C[1];
+        const Z = -(arr[j + 2] * s + C[2]);
+        if (!Number.isFinite(Z) || Z <= 1e-5) continue;
+        zs.push(Z);
+        const ui = Math.round(fx * (X / Z) + cx);
+        const vi = Math.round(-fy * (Y / Z) + cy);
+        if (ui >= 0 && ui < iw && vi >= 0 && vi < ih) {
+          zGrid[vi * iw + ui] = Z;
+        }
+      }
+      const zSorted = Float32Array.from(zs).sort();
+      return {
+        method,
+        info,
+        iw,
+        ih,
+        fx,
+        fy,
+        cx,
+        cy,
+        zGrid,
+        zP05: sortedQuantile(zSorted, 0.05),
+        zP50: sortedQuantile(zSorted, 0.5),
+        zP95: sortedQuantile(zSorted, 0.95),
+      };
+    });
+
+    const refIdx = Math.max(0, METHODS.indexOf(REF_METHOD));
+    const ref = rawStats[refIdx];
+    const refSpan = (ref.zP95 - ref.zP05) / Math.max(1e-6, ref.zP50);
+    const sceneScale = refSpan > MAX_SCENE_DEPTH_SPAN ? MAX_SCENE_DEPTH_SPAN / refSpan : 1;
+    const sceneShift = 1 - sceneScale;
+
+    const refZCanon = new Float32Array(ref.zGrid.length);
+    const refMappedAll = [];
+    const refMappedRoi = [];
+    const [refRx, refRy, refRw, refRh] = roi || [0, 0, ref.iw, ref.ih];
+    for (let vi = 0; vi < ref.ih; vi += 1) {
+      const rowOff = vi * ref.iw;
+      for (let ui = 0; ui < ref.iw; ui += 1) {
+        const z = ref.zGrid[rowOff + ui];
+        if (z > 0) {
+          const zc = sceneScale * (z / Math.max(1e-6, ref.zP50)) + sceneShift;
+          refZCanon[rowOff + ui] = zc;
+          const zClamped = Math.max(DEPTH_CLAMP_MIN, Math.min(DEPTH_CLAMP_MAX, zc));
+          refMappedAll.push(zClamped);
+          if (roi && ui >= refRx && ui <= refRx + refRw && vi >= refRy && vi <= refRy + refRh) {
+            refMappedRoi.push(zClamped);
+          }
+        }
+      }
+    }
+
+    const refFullPivotZ = sortedTrimmedMean(Float32Array.from(refMappedAll).sort(), 0.05, 0.95);
+    const refRoiSorted = Float32Array.from(refMappedRoi).sort();
+    // When an ROI spans a large foreground-vs-background depth discontinuity (IQR > 0.08),
+    // use the foreground quantile (p25) instead of the bimodal median so all methods pivot on the subject.
+    const refRoiIQR = refRoiSorted.length >= 10
+      ? sortedQuantile(refRoiSorted, 0.75) - sortedQuantile(refRoiSorted, 0.25)
+      : 0;
+    const roiQuantile = refRoiIQR > 0.08 ? 0.25 : 0.5;
+    const sharedFullPivot = [0, 0, -refFullPivotZ];
+
+    return rawStats.map((st, idx) => {
+      const { info, iw, ih, fx, fy, cx, cy, zGrid } = st;
+      const sharedFocal = SHARED_FOCAL_RATIO * iw;
+      const cxShared = iw / 2;
+      const cyShared = ih / 2;
+      const depthGauge = idx === refIdx
+        ? [sceneScale / Math.max(1e-6, ref.zP50), sceneShift]
+        : fitDepthGauge(zGrid, refZCanon);
+
+      const mappedRoi = [];
+      const arr = buffers[idx];
+      const C = info.center;
+      const s = info.scale;
+      const [rx, ry, rw, rh] = roi || [0, 0, iw, ih];
+      if (roi) {
+        for (let j = 0; j < arr.length; j += 9) {
+          const X = arr[j] * s + C[0];
+          const Y = arr[j + 1] * s + C[1];
+          const zRaw = -(arr[j + 2] * s + C[2]);
+          if (!Number.isFinite(zRaw) || zRaw <= 1e-5) continue;
+          const u = fx * (X / zRaw) + cx;
+          const v = -fy * (Y / zRaw) + cy;
+          if (u >= rx && u <= rx + rw && v >= ry && v <= ry + rh) {
+            const zView = Math.max(DEPTH_CLAMP_MIN, Math.min(DEPTH_CLAMP_MAX, depthGauge[0] * zRaw + depthGauge[1]));
+            mappedRoi.push(zView);
+          }
+        }
+      }
+
+      const zRoi = mappedRoi.length >= 10
+        ? sortedQuantile(Float32Array.from(mappedRoi).sort(), roiQuantile)
+        : refFullPivotZ;
+
+      const roiCenterU = roi ? rx + rw / 2 : cxShared;
+      const roiCenterV = roi ? ry + rh / 2 : cyShared;
+      const roiPivot = [
+        ((roiCenterU - cxShared) / sharedFocal) * zRoi,
+        -((roiCenterV - cyShared) / sharedFocal) * zRoi,
+        -zRoi,
+      ];
+
+      return {
+        rawCenter: C,
+        rawScale: s,
+        rayScale: [fx / sharedFocal, fy / sharedFocal],
+        rayOffset: [(cx - cxShared) / sharedFocal, (cyShared - cy) / sharedFocal],
+        depthGauge,
+        fullPivot: sharedFullPivot,
+        roiPivot,
+        sharedFocal,
+      };
+    });
+  }
+
+  async function fetchSceneData(sceneKey) {
     if (sceneCache.has(sceneKey)) {
       evictCacheIfNeeded(sceneKey);
       return sceneCache.get(sceneKey);
     }
     const entries = manifest.scenes[sceneKey];
-    const arrays = await Promise.all(
+    const buffers = await Promise.all(
       METHODS.map(async (method) => {
         const res = await fetch(`./assets/clouds-v2/${entries[method].file}`);
         if (!res.ok) throw new Error(`Could not load ${method} 3D point cloud (${res.status}).`);
         return new Float32Array(await res.arrayBuffer());
       }),
     );
-    sceneCache.set(sceneKey, arrays);
+    const calibrations = calibrateSceneClouds(entries, buffers, manifest.detail_regions?.[sceneKey] || null);
+    const data = { buffers, calibrations };
+    sceneCache.set(sceneKey, data);
     evictCacheIfNeeded(sceneKey);
-    return arrays;
+    return data;
   }
 
   async function loadScene(sceneKey) {
@@ -472,38 +721,17 @@
 
     try {
       const entries = manifest.scenes[sceneKey];
-      const buffers = await fetchSceneBuffers(sceneKey);
+      const { buffers, calibrations } = await fetchSceneData(sceneKey);
       if (token !== requestSeq) return;
 
       loadedScene = sceneKey;
       views.forEach((v, i) => {
         const arr = buffers[i];
         v.info = entries[METHODS[i]];
+        v.calib = calibrations[i];
         v.gl.bindBuffer(v.gl.ARRAY_BUFFER, v.buffer);
         v.gl.bufferData(v.gl.ARRAY_BUFFER, arr, v.gl.STATIC_DRAW);
         v.count = arr.length / 9;
-
-        const cy = Math.cos(0.015);
-        const sy = Math.sin(0.015);
-        const cp = Math.cos(0.18);
-        const sp = Math.sin(0.18);
-        let xmin = Infinity;
-        let xmax = -Infinity;
-        let ymin = Infinity;
-        let ymax = -Infinity;
-        let radius = 0;
-        for (let j = 0; j < arr.length; j += 9) {
-          const x = cy * arr[j] + sy * arr[j + 2];
-          const z = -sy * arr[j] + cy * arr[j + 2];
-          const y = cp * arr[j + 1] - sp * z;
-          if (x < xmin) xmin = x;
-          if (x > xmax) xmax = x;
-          if (y < ymin) ymin = y;
-          if (y > ymax) ymax = y;
-          const r = Math.hypot(arr[j], arr[j + 1], arr[j + 2]);
-          if (r > radius) radius = r;
-        }
-        v.bounds = [xmin, ymin, xmax, ymax, Math.max(1, radius * 1.1)];
       });
 
       const meta = SCENE_META[sceneKey] || {
@@ -598,6 +826,20 @@
 
   updateSliderVisual(sizeInput);
   new ResizeObserver(() => drawAll()).observe(root);
+
+  let dprMedia = null;
+  function onDprChange() {
+    watchDpr();
+    drawAll();
+  }
+  function watchDpr() {
+    if (dprMedia) dprMedia.removeEventListener('change', onDprChange);
+    if (typeof window.matchMedia === 'function') {
+      dprMedia = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      dprMedia.addEventListener('change', onDprChange);
+    }
+  }
+  watchDpr();
 
   section?.addEventListener('contentvisibilityautostatechange', (event) => {
     renderSkipped = Boolean(event.skipped);

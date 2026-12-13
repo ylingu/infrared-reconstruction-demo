@@ -43,7 +43,19 @@
   let currentFrame = -1;
   let progressRaf = null;
 
-  // Initialized to each clip's screened fixed_view; supports gentle clamped inspection tilt + zoom
+  // Initialized head-on aligned with the reference thermal video; supports clamped linked orbit, pan & zoom
+  const SHARED_FOCAL_RATIO = 1.35;
+  const IMAGE_ASPECT = 518 / 294;
+  const BASE_FIT_SCALE = 0.94;
+  const MAX_CLIP_DEPTH_SPAN = 0.5;
+  const DEPTH_CLAMP_MIN = 0.25;
+  const DEPTH_CLAMP_MAX = 2.2;
+  const GRID_W = 259;
+  const GRID_H = 147;
+  const REF_METHOD = 'dtgt';
+  const MAX_YAW_DELTA = 0.65;
+  const MAX_PITCH_DELTA = 0.45;
+
   let baseYaw = 0;
   let basePitch = 0;
   let yaw = 0;
@@ -58,23 +70,45 @@
     attribute vec4 rgba;
     uniform vec2 rotation;
     uniform vec2 pan;
-    uniform vec4 fit;
+    uniform vec3 rawCenter;
+    uniform float rawScale;
+    uniform vec2 rayScale;
+    uniform vec2 rayOffset;
+    uniform vec2 depthGauge;
+    uniform vec3 pivot;
+    uniform vec2 projection;
     uniform float zoom;
     uniform float aspect;
     uniform float pointSize;
     varying vec4 color;
     void main() {
+      vec3 raw = position * rawScale + rawCenter;
+      float zRaw = max(1e-4, -raw.z);
+      vec2 ray = vec2(raw.x * rayScale.x, raw.y * rayScale.y) / zRaw + rayOffset;
+      float zView = clamp(depthGauge.x * zRaw + depthGauge.y, ${DEPTH_CLAMP_MIN.toFixed(2)}, ${DEPTH_CLAMP_MAX.toFixed(2)});
+      vec3 pCam = vec3(ray * zView, -zView);
+      vec3 rel = pCam - pivot;
       float cy = cos(rotation.x), sy = sin(rotation.x);
       float cp = cos(rotation.y), sp = sin(rotation.y);
-      vec3 p = vec3(cy * position.x + sy * position.z, position.y, -sy * position.x + cy * position.z);
-      p = vec3(p.x, cp * p.y - sp * p.z, sp * p.y + cp * p.z);
-      gl_Position = vec4(
-        ((p.x - fit.x) * fit.z * zoom + pan.x) / aspect,
-        (p.y - fit.y) * fit.z * zoom + pan.y,
-        -p.z / fit.w,
-        1.0
-      );
-      gl_PointSize = pointSize;
+      vec3 r = vec3(cy * rel.x + sy * rel.z, rel.y, -sy * rel.x + cy * rel.z);
+      r = vec3(r.x, cp * r.y - sp * r.z, sp * r.y + cp * r.z);
+      vec3 p = r + pivot;
+      float d = -p.z;
+      if (d <= 0.08) {
+        gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+        gl_PointSize = 0.0;
+      } else {
+        float nearP = 0.05;
+        float farP = 20.0;
+        float zClip = ((farP + nearP) * d - 2.0 * farP * nearP) / (farP - nearP);
+        gl_Position = vec4(
+          projection.x * p.x * zoom + pan.x * d / aspect,
+          projection.y * p.y * zoom + pan.y * d,
+          zClip,
+          d
+        );
+        gl_PointSize = pointSize;
+      }
       color = rgba;
     }
   `;
@@ -156,7 +190,10 @@
 
     const buffer = gl.createBuffer();
     const u = {};
-    ['rotation', 'pan', 'fit', 'zoom', 'aspect', 'pointSize'].forEach((n) => {
+    [
+      'rotation', 'pan', 'rawCenter', 'rawScale', 'rayScale', 'rayOffset',
+      'depthGauge', 'pivot', 'projection', 'zoom', 'aspect', 'pointSize',
+    ].forEach((n) => {
       u[n] = gl.getUniformLocation(program, n);
     });
 
@@ -185,7 +222,7 @@
     const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
     if (!gl) throw new Error('WebGL is unavailable in this browser.');
 
-    const view = { method, canvas, gl, program: null, buffer: null, u: {}, count: 0, data: null, info: null, uploaded: -1 };
+    const view = { method, canvas, gl, program: null, buffer: null, u: {}, count: 0, data: null, info: null, calib: null, uploaded: -1 };
     setupGLResources(view);
     views.set(method, view);
 
@@ -213,12 +250,19 @@
       return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
     };
     canvas.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
       canvas.focus({ preventScroll: true });
-      canvas.setPointerCapture(e.pointerId);
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 1) {
-        drag = { x: e.clientX, y: e.clientY, yaw, pitch };
+        drag = {
+          x: e.clientX,
+          y: e.clientY,
+          yaw,
+          pitch,
+          pan: [...pan],
+          isPan: e.shiftKey || e.button !== 0,
+        };
       } else {
         drag = null;
       }
@@ -239,31 +283,52 @@
       if (!drag) return;
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
-      yaw = Math.max(baseYaw - 0.45, Math.min(baseYaw + 0.45, drag.yaw + dx * 0.005));
-      pitch = Math.max(basePitch - 0.35, Math.min(basePitch + 0.35, drag.pitch + dy * 0.005));
+      if (drag.isPan) {
+        pan = [
+          drag.pan[0] + (dx * 2) / Math.max(1, canvas.clientHeight),
+          drag.pan[1] - (dy * 2) / Math.max(1, canvas.clientHeight),
+        ];
+      } else {
+        yaw = Math.max(baseYaw - MAX_YAW_DELTA, Math.min(baseYaw + MAX_YAW_DELTA, drag.yaw + dx * 0.005));
+        pitch = Math.max(basePitch - MAX_PITCH_DELTA, Math.min(basePitch + MAX_PITCH_DELTA, drag.pitch + dy * 0.005));
+      }
       draw();
     });
     const endDrag = (e) => {
       pointers.delete(e.pointerId);
-      if (pointers.size === 0) drag = null;
+      if (pointers.size === 1) {
+        const remaining = pointers.values().next().value;
+        drag = {
+          x: remaining.x,
+          y: remaining.y,
+          yaw,
+          pitch,
+          pan: [...pan],
+          isPan: false,
+        };
+      } else {
+        drag = null;
+      }
     };
     canvas.addEventListener('pointerup', endDrag);
     canvas.addEventListener('pointercancel', endDrag);
     canvas.addEventListener('lostpointercapture', endDrag);
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('dblclick', () => resetView());
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      zoom = Math.max(0.75, Math.min(2.2, zoom * Math.exp(-Math.max(-300, Math.min(300, e.deltaY)) * 0.001)));
+      const delta = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaMode === 2 ? e.deltaY * 240 : e.deltaY;
+      zoom = Math.max(0.75, Math.min(2.2, zoom * Math.exp(-Math.max(-300, Math.min(300, delta)) * 0.001)));
       draw();
     }, { passive: false });
     canvas.addEventListener('keydown', (e) => {
-      const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', 'r', 'R', '0'];
+      const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', 'r', 'R', '0', 'Home'];
       if (!keys.includes(e.key)) return;
       e.preventDefault();
-      if (e.key === 'ArrowLeft') yaw = Math.max(baseYaw - 0.45, yaw - 0.05);
-      else if (e.key === 'ArrowRight') yaw = Math.min(baseYaw + 0.45, yaw + 0.05);
-      else if (e.key === 'ArrowUp') pitch = Math.max(basePitch - 0.35, pitch - 0.05);
-      else if (e.key === 'ArrowDown') pitch = Math.min(basePitch + 0.35, pitch + 0.05);
+      if (e.key === 'ArrowLeft') yaw = Math.max(baseYaw - MAX_YAW_DELTA, yaw - 0.05);
+      else if (e.key === 'ArrowRight') yaw = Math.min(baseYaw + MAX_YAW_DELTA, yaw + 0.05);
+      else if (e.key === 'ArrowUp') pitch = Math.max(basePitch - MAX_PITCH_DELTA, pitch - 0.05);
+      else if (e.key === 'ArrowDown') pitch = Math.min(basePitch + MAX_PITCH_DELTA, pitch + 0.05);
       else if (e.key === '+' || e.key === '=') zoom = Math.min(2.2, zoom * 1.1);
       else if (e.key === '-') zoom = Math.max(0.75, zoom / 1.1);
       else {
@@ -289,25 +354,34 @@
         canvas.width = w;
         canvas.height = h;
       }
+      const aspect = w / h;
+      const fit = Math.min(1, aspect / IMAGE_ASPECT);
+      const fitx = (fit * IMAGE_ASPECT) / aspect;
+      const gridSpacing = (Math.min(w, h * IMAGE_ASPECT) * BASE_FIT_SCALE * zoom) / GRID_W;
+      const pointDiameter = Math.max(2, Math.min(Math.round(20 * dpr), Math.ceil(1.35 * gridSpacing + 0.75)));
       gl.viewport(0, 0, w, h);
       gl.useProgram(v.program);
       gl.uniform2f(u.rotation, yaw, pitch);
       gl.uniform2f(u.pan, pan[0], pan[1]);
-      gl.uniform1f(u.zoom, zoom);
-      gl.uniform1f(u.aspect, w / h);
-      gl.uniform1f(u.pointSize, 3.0 * dpr * Math.sqrt(zoom));
-      if (v.info) {
-        const b = v.info.bounds;
-        gl.uniform4f(
-          u.fit,
-          (b[0] + b[2]) / 2,
-          (b[1] + b[3]) / 2,
-          Math.min((1.8 * (w / h)) / Math.max(0.001, b[2] - b[0]), 1.8 / Math.max(0.001, b[3] - b[1])),
-          Math.max(1, v.info.radius * 1.1),
+      gl.uniform1f(u.zoom, zoom * BASE_FIT_SCALE);
+      gl.uniform1f(u.aspect, aspect);
+      gl.uniform1f(u.pointSize, pointDiameter);
+      if (v.calib) {
+        const c = v.calib;
+        gl.uniform3f(u.rawCenter, c.rawCenter[0], c.rawCenter[1], c.rawCenter[2]);
+        gl.uniform1f(u.rawScale, c.rawScale);
+        gl.uniform2f(u.rayScale, c.rayScale[0], c.rayScale[1]);
+        gl.uniform2f(u.rayOffset, c.rayOffset[0], c.rayOffset[1]);
+        gl.uniform2f(u.depthGauge, c.depthGauge[0], c.depthGauge[1]);
+        gl.uniform3f(u.pivot, c.pivot[0], c.pivot[1], c.pivot[2]);
+        gl.uniform2f(
+          u.projection,
+          2 * SHARED_FOCAL_RATIO * fitx,
+          2 * SHARED_FOCAL_RATIO * IMAGE_ASPECT * fit,
         );
       }
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      if (v.count > 0) gl.drawArrays(gl.POINTS, 0, v.count);
+      if (v.count > 0 && v.calib) gl.drawArrays(gl.POINTS, 0, v.count);
     }
   }
 
@@ -348,9 +422,251 @@
     draw();
   }
 
+  function sortedQuantile(sorted, p) {
+    if (!sorted.length) return 1;
+    const idx = Math.min(sorted.length - 1, Math.max(0, Math.floor(p * (sorted.length - 1))));
+    return sorted[idx];
+  }
+
+  function sortedTrimmedMean(sorted, loP = 0.05, hiP = 0.95) {
+    if (!sorted.length) return 1;
+    const lo = Math.floor(loP * (sorted.length - 1));
+    const hi = Math.max(lo, Math.floor(hiP * (sorted.length - 1)));
+    let sum = 0;
+    for (let i = lo; i <= hi; i += 1) sum += sorted[i];
+    return sum / (hi - lo + 1);
+  }
+
+  function fitDepthGauge(zSrcGrid, zRefGrid) {
+    const srcVals = [];
+    const refVals = [];
+    const len = Math.min(zSrcGrid.length, zRefGrid.length);
+    for (let i = 0; i < len; i += 1) {
+      const zs = zSrcGrid[i];
+      const zr = zRefGrid[i];
+      if (zs > 0 && zr > 0) {
+        srcVals.push(zs);
+        refVals.push(zr);
+      }
+    }
+    if (srcVals.length < 20) return [1, 0];
+
+    const sSorted = Float32Array.from(srcVals).sort();
+    const rSorted = Float32Array.from(refVals).sort();
+    const sP005 = sortedQuantile(sSorted, 0.005);
+    const sP01 = sortedQuantile(sSorted, 0.01);
+    const sLo = sortedQuantile(sSorted, 0.05);
+    const sHi = sortedQuantile(sSorted, 0.95);
+    const rP01 = sortedQuantile(rSorted, 0.01);
+    const rLo = sortedQuantile(rSorted, 0.05);
+    const rHi = sortedQuantile(rSorted, 0.95);
+    const medX = sortedQuantile(sSorted, 0.5);
+    const medY = sortedQuantile(rSorted, 0.5);
+
+    let n = 0;
+    let sx = 0;
+    let sy = 0;
+    let sxx = 0;
+    let syy = 0;
+    let sxy = 0;
+    for (let i = 0; i < srcVals.length; i += 1) {
+      const x = srcVals[i];
+      const y = refVals[i];
+      if (x >= sLo && x <= sHi && y >= rLo && y <= rHi) {
+        n += 1;
+        sx += x;
+        sy += y;
+        sxx += x * x;
+        syy += y * y;
+        sxy += x * y;
+      }
+    }
+    if (n < 10) return [medY / Math.max(1e-6, medX), 0];
+
+    const varX = n * sxx - sx * sx;
+    const varY = n * syy - sy * sy;
+    const cov = n * sxy - sx * sy;
+    const corr = varX > 1e-12 && varY > 1e-12 ? cov / Math.sqrt(varX * varY) : 0;
+    const meanX = sx / n;
+    const meanY = sy / n;
+
+    // Strictly monotonic positive linear gauge (a > 0): aligns global depth scale & shift
+    // while guarding near-tail quantiles (p05, p01, p005) against negative/clamped blowup.
+    let a = corr >= 0.25 && cov > 0 ? cov / varX : medY / Math.max(1e-6, medX);
+    let b = meanY - a * meanX;
+
+    const minP05 = Math.max(0.65 * rLo, 0.45);
+    const minP01 = Math.max(0.75 * rP01, 0.55);
+    const minP005 = Math.max(0.65 * rP01, 0.48);
+    let aMax = Infinity;
+    if (meanX > sLo + 1e-5 && meanY > minP05) aMax = Math.min(aMax, (meanY - minP05) / (meanX - sLo));
+    if (meanX > sP01 + 1e-5 && meanY > minP01) aMax = Math.min(aMax, (meanY - minP01) / (meanX - sP01));
+    if (meanX > sP005 + 1e-5 && meanY > minP005) aMax = Math.min(aMax, (meanY - minP005) / (meanX - sP005));
+    if (a > aMax) {
+      a = Math.max(0.05, aMax);
+      b = meanY - a * meanX;
+    }
+    return [a, b];
+  }
+
+  const IS_LITTLE_ENDIAN = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+
+  function calibrateClipMethods(selectedClip, buffers) {
+    const fullGridCount = GRID_W * GRID_H;
+    const rawStats = METHODS.map((method, idx) => {
+      const info = selectedClip.methods[method];
+      const rawBuf = buffers[idx];
+      const C = info.center;
+      const s = info.scale;
+      let uxMin = Infinity;
+      let uxMax = -Infinity;
+      let uyMin = Infinity;
+      let uyMax = -Infinity;
+
+      // Fixed predicted camera timestamp is t = 7; only scan additional frames if t = 7 has missing pixels.
+      const refFrameIdx = Math.min(7, Math.max(0, info.frames.length - 1));
+      const fr7 = info.frames[refFrameIdx];
+      const framesToScan = (fr7 && fr7.count >= fullGridCount)
+        ? [fr7]
+        : info.frames;
+
+      for (const fr of framesToScan) {
+        if (!fr || !fr.count) continue;
+        if (IS_LITTLE_ENDIAN && (fr.offset & 3) === 0) {
+          const f32 = new Float32Array(rawBuf, fr.offset, fr.count * 4);
+          for (let i = 0; i < f32.length; i += 4) {
+            const X = f32[i] * s + C[0];
+            const Y = f32[i + 1] * s + C[1];
+            const Z = -(f32[i + 2] * s + C[2]);
+            if (!Number.isFinite(Z) || Z <= 1e-5) continue;
+            const ux = X / Z;
+            const uy = Y / Z;
+            if (ux < uxMin) uxMin = ux;
+            if (ux > uxMax) uxMax = ux;
+            if (uy < uyMin) uyMin = uy;
+            if (uy > uyMax) uyMax = uy;
+          }
+        } else {
+          const dv = new DataView(rawBuf, fr.offset, fr.count * 16);
+          for (let i = 0; i < fr.count; i += 1) {
+            const base = i * 16;
+            const X = dv.getFloat32(base, true) * s + C[0];
+            const Y = dv.getFloat32(base + 4, true) * s + C[1];
+            const Z = -(dv.getFloat32(base + 8, true) * s + C[2]);
+            if (!Number.isFinite(Z) || Z <= 1e-5) continue;
+            const ux = X / Z;
+            const uy = Y / Z;
+            if (ux < uxMin) uxMin = ux;
+            if (ux > uxMax) uxMax = ux;
+            if (uy < uyMin) uyMin = uy;
+            if (uy > uyMax) uyMax = uy;
+          }
+        }
+      }
+
+      if (!Number.isFinite(uxMin) || uxMax <= uxMin) {
+        uxMin = -0.5;
+        uxMax = 0.5;
+      }
+      if (!Number.isFinite(uyMin) || uyMax <= uyMin) {
+        uyMin = -0.5 / IMAGE_ASPECT;
+        uyMax = 0.5 / IMAGE_ASPECT;
+      }
+      const uxSpan = Math.max(1e-6, uxMax - uxMin);
+      const uySpan = Math.max(1e-6, uyMax - uyMin);
+      const uxMid = 0.5 * (uxMin + uxMax);
+      const uyMid = 0.5 * (uyMin + uyMax);
+
+      const zGrid = new Float32Array(GRID_W * GRID_H);
+      const zs = [];
+      if (fr7 && fr7.count) {
+        if (IS_LITTLE_ENDIAN && (fr7.offset & 3) === 0) {
+          const f32 = new Float32Array(rawBuf, fr7.offset, fr7.count * 4);
+          for (let i = 0; i < f32.length; i += 4) {
+            const X = f32[i] * s + C[0];
+            const Y = f32[i + 1] * s + C[1];
+            const Z = -(f32[i + 2] * s + C[2]);
+            if (!Number.isFinite(Z) || Z <= 1e-5) continue;
+            zs.push(Z);
+            const un = (X / Z - uxMid) / uxSpan;
+            const vn = (Y / Z - uyMid) / uySpan;
+            const gi = Math.min(GRID_W - 1, Math.max(0, Math.round((un + 0.5) * (GRID_W - 1))));
+            const gj = Math.min(GRID_H - 1, Math.max(0, Math.round((0.5 - vn) * (GRID_H - 1))));
+            zGrid[gj * GRID_W + gi] = Z;
+          }
+        } else {
+          const dv = new DataView(rawBuf, fr7.offset, fr7.count * 16);
+          for (let i = 0; i < fr7.count; i += 1) {
+            const base = i * 16;
+            const X = dv.getFloat32(base, true) * s + C[0];
+            const Y = dv.getFloat32(base + 4, true) * s + C[1];
+            const Z = -(dv.getFloat32(base + 8, true) * s + C[2]);
+            if (!Number.isFinite(Z) || Z <= 1e-5) continue;
+            zs.push(Z);
+            const un = (X / Z - uxMid) / uxSpan;
+            const vn = (Y / Z - uyMid) / uySpan;
+            const gi = Math.min(GRID_W - 1, Math.max(0, Math.round((un + 0.5) * (GRID_W - 1))));
+            const gj = Math.min(GRID_H - 1, Math.max(0, Math.round((0.5 - vn) * (GRID_H - 1))));
+            zGrid[gj * GRID_W + gi] = Z;
+          }
+        }
+      }
+      const zSorted = Float32Array.from(zs).sort();
+      return {
+        info,
+        uxMid,
+        uyMid,
+        uxSpan,
+        uySpan,
+        zGrid,
+        zs,
+        zP05: sortedQuantile(zSorted, 0.05),
+        zP50: sortedQuantile(zSorted, 0.5),
+        zP95: sortedQuantile(zSorted, 0.95),
+      };
+    });
+
+    const refIdx = Math.max(0, METHODS.indexOf(REF_METHOD));
+    const ref = rawStats[refIdx];
+    const refSpan = (ref.zP95 - ref.zP05) / Math.max(1e-6, ref.zP50);
+    const sceneScale = refSpan > MAX_CLIP_DEPTH_SPAN ? MAX_CLIP_DEPTH_SPAN / refSpan : 1;
+    const sceneShift = 1 - sceneScale;
+
+    const refZCanon = new Float32Array(ref.zGrid.length);
+    for (let i = 0; i < ref.zGrid.length; i += 1) {
+      const z = ref.zGrid[i];
+      if (z > 0) refZCanon[i] = sceneScale * (z / Math.max(1e-6, ref.zP50)) + sceneShift;
+    }
+
+    const refDepthGauge = [sceneScale / Math.max(1e-6, ref.zP50), sceneShift];
+    const refMapped = ref.zs.map((z) => Math.max(DEPTH_CLAMP_MIN, Math.min(DEPTH_CLAMP_MAX, refDepthGauge[0] * z + refDepthGauge[1])));
+    const sharedPivot = [0, 0, -sortedTrimmedMean(Float32Array.from(refMapped).sort(), 0.05, 0.95)];
+
+    return rawStats.map((st, idx) => {
+      const depthGauge = idx === refIdx
+        ? refDepthGauge
+        : fitDepthGauge(st.zGrid, refZCanon);
+
+      return {
+        rawCenter: st.info.center,
+        rawScale: st.info.scale,
+        rayScale: [
+          1 / (st.uxSpan * SHARED_FOCAL_RATIO),
+          1 / (st.uySpan * IMAGE_ASPECT * SHARED_FOCAL_RATIO),
+        ],
+        rayOffset: [
+          -st.uxMid / (st.uxSpan * SHARED_FOCAL_RATIO),
+          -st.uyMid / (st.uySpan * IMAGE_ASPECT * SHARED_FOCAL_RATIO),
+        ],
+        depthGauge,
+        pivot: sharedPivot,
+      };
+    });
+  }
+
   function resetView() {
-    baseYaw = clip?.fixed_view?.yaw ?? 0;
-    basePitch = clip?.fixed_view?.pitch ?? 0;
+    baseYaw = 0;
+    basePitch = 0;
     yaw = baseYaw;
     pitch = basePitch;
     zoom = 1;
@@ -378,8 +694,8 @@
     }
   }
 
-  async function playVideo() {
-    if (!ready || !visible || renderSkipped || userPaused || document.hidden) return;
+  async function playVideo(forceVisible = false) {
+    if (!ready || (!visible && !forceVisible) || renderSkipped || userPaused || document.hidden) return;
     try {
       await video.play();
     } catch {
@@ -493,6 +809,7 @@
     for (const v of views.values()) {
       v.data = null;
       v.info = null;
+      v.calib = null;
       v.count = 0;
       v.uploaded = -1;
     }
@@ -513,10 +830,12 @@
       if (token !== requestSeq) return;
 
       clip = selected;
+      const calibrations = calibrateClipMethods(clip, buffers);
       METHODS.forEach((m, idx) => {
         const v = views.get(m);
         v.data = buffers[idx];
         v.info = clip.methods[m];
+        v.calib = calibrations[idx];
       });
 
       if (labelEl) labelEl.textContent = CLIP_LABELS[id] || `DUT-VTUAV · Scene ${clip.source_scene}`;
@@ -607,7 +926,8 @@
     if (!ready) return;
     if (video.paused) {
       userPaused = false;
-      void playVideo();
+      visible = true;
+      void playVideo(true);
     } else {
       pauseVideo(true);
     }
@@ -687,6 +1007,20 @@
 
   new ResizeObserver(() => draw()).observe(root);
 
+  let dprMedia = null;
+  function onDprChange() {
+    watchDpr();
+    draw();
+  }
+  function watchDpr() {
+    if (dprMedia) dprMedia.removeEventListener('change', onDprChange);
+    if (typeof window.matchMedia === 'function') {
+      dprMedia = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      dprMedia.addEventListener('change', onDprChange);
+    }
+  }
+  watchDpr();
+
   section?.addEventListener('contentvisibilityautostatechange', (event) => {
     renderSkipped = Boolean(event.skipped);
     if (renderSkipped) {
@@ -703,7 +1037,8 @@
   } else {
     new IntersectionObserver(
       (entries) => {
-        visible = entries[0].isIntersecting;
+        const latest = entries[entries.length - 1];
+        visible = Boolean(latest?.isIntersecting);
         if (visible) {
           if (!startPromise) void start();
           else void playVideo();
