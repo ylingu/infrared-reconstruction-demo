@@ -238,6 +238,7 @@
     margin: 0;
     font-family: var(--font-sans);
     font-size: 1rem;
+    font-size-adjust: from-font;
     line-height: 1.65;
     color: var(--ink);
     background: var(--page);
@@ -301,6 +302,7 @@
     font-style: normal;
     font-weight: 700;
     font-size: clamp(1.75rem, 3vw, 2.35rem);
+    font-size-adjust: from-font;
     line-height: 1.18;
     letter-spacing: -0.02em;
     color: var(--ink);
@@ -313,6 +315,7 @@
     font-style: normal;
     font-weight: 600;
     font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+    font-size-adjust: from-font;
     line-height: 1.24;
     letter-spacing: -0.015em;
     color: var(--ink);
@@ -738,24 +741,56 @@
   }
 
   .tldr-box {
-    margin-top: 20px;
-    padding: 14px 18px;
+    margin-top: 16px;
+    padding: 16px 20px;
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     background: var(--surface);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 296px;
+    gap: 16px 24px;
+    align-items: center;
   }
 
   .tldr-box p {
     max-width: 56ch;
     color: var(--ink);
     font-size: 1rem;
-    line-height: 1.65;
+    line-height: 1.62;
     text-wrap: pretty;
   }
 
   .tldr-box strong {
     color: var(--accent-hover);
     font-weight: 600;
+  }
+
+  .tldr-specs {
+    display: grid;
+    padding: 4px 12px 4px 20px;
+    border-left: 1px solid var(--line);
+  }
+
+  .tldr-specs .spec-row {
+    padding: 10px 0;
+  }
+
+  .tldr-specs dt {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .tldr-specs dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-hover);
+    text-align: right;
+    white-space: nowrap;
   }
 
   /* Paper Figures */
@@ -1096,6 +1131,11 @@
   #render-error-canvas {
     cursor: default;
     touch-action: auto;
+    object-fit: contain;
+  }
+
+  .still-frame {
+    aspect-ratio: 518 / 294;
   }
 
   .frame canvas:active {
@@ -1649,7 +1689,7 @@
 
   .wipe-stage {
     position: relative;
-    aspect-ratio: 518 / 350;
+    aspect-ratio: 518 / 294;
     contain: layout style paint;
     overflow: hidden;
     border: 1px solid var(--viewer-border);
@@ -2065,11 +2105,17 @@
     outline: none;
   }
 
+  .svg-point:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .svg-point:focus-visible .mk-ours,
   .svg-point:focus-visible .mk-dyn-zs,
   .svg-point:focus-visible .mk-stat-zs,
   .svg-point:focus-visible .mk-dyn-ps,
   .svg-point:focus-visible .mk-stat-ps,
+  .svg-point.is-active .mk-ours,
   .svg-point.is-active .mk-dyn-zs,
   .svg-point.is-active .mk-stat-zs,
   .svg-point.is-active .mk-dyn-ps,
@@ -2184,7 +2230,7 @@
     display: inline-block;
     width: 10px;
     height: 10px;
-    border-radius: 9999px;
+    border-radius: var(--radius-sm);
     flex: none;
   }
 
@@ -2239,9 +2285,11 @@
   }
 
   .table-scroll {
+    position: relative;
     overflow-x: auto;
     max-inline-size: 100%;
     border-radius: var(--radius-sm);
+    overscroll-behavior-x: contain;
   }
 
   .results-table {
@@ -2262,7 +2310,8 @@
     border-top: 2px solid var(--ink);
   }
 
-  .results-table thead tr:last-child th {
+  .results-table thead tr:last-child th,
+  .results-table thead th[rowspan="2"] {
     border-bottom: 1px solid var(--ink);
   }
 
@@ -2276,10 +2325,17 @@
     white-space: nowrap;
   }
 
-  .results-table thead th:first-child {
+  /* Only row-1 column-1 sticks horizontally so multi-row group headers (Table 7) never collide */
+  .results-table thead tr:first-child th:first-child {
     position: sticky;
     inset-inline-start: 0;
-    z-index: 2;
+    z-index: 3;
+    border-inline-end: 1px solid var(--line);
+  }
+
+  .table-scroll.is-scrolled-x .results-table thead tr:first-child th:first-child,
+  .table-scroll.is-scrolled-x .results-table tbody th[scope="row"] {
+    box-shadow: 4px 0 8px -2px rgba(23, 38, 59, 0.1);
   }
 
   .results-table th.group-col {
@@ -2778,6 +2834,17 @@
   }
 
   @media (max-width: 900px) {
+    .tldr-box {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .tldr-specs {
+      padding: 14px 12px 4px;
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+
     .abstract-split {
       grid-template-columns: minmax(0, 1fr);
       gap: 16px;
@@ -2978,6 +3045,7 @@
     .thumb-btn[aria-pressed="true"],
     .psnr-row-btn[aria-pressed="true"] {
       outline: 2px solid Highlight;
+      outline-offset: 2px;
     }
   }
 

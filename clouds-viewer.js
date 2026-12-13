@@ -47,7 +47,12 @@
 
   const views = [];
   const referenceImg = new Image();
-  referenceImg.onload = () => drawReference();
+  let referenceLoadedScene = '17';
+  let referencePendingScene = '17';
+  referenceImg.onload = () => {
+    referenceLoadedScene = referencePendingScene;
+    drawReference();
+  };
   referenceImg.src = './assets/clouds-v2/scene17-reference.webp';
 
   const VERTEX_SHADER = `
@@ -312,8 +317,7 @@
 
     const iw = referenceImg.naturalWidth;
     const ih = referenceImg.naturalHeight;
-    const refKey = loadedScene || activeScene;
-    const region = manifest?.detail_regions?.[refKey] || null;
+    const region = manifest?.detail_regions?.[referenceLoadedScene] || null;
     const scale = Math.min(w / iw, h / ih) * (detailMode && region ? 2.6 : 0.92);
     let cx = iw / 2;
     let cy = ih / 2;
@@ -455,6 +459,14 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.cloudScene === sceneKey));
     });
 
+    if (manifest.cases?.[sceneKey]?.reference) {
+      const nextRefSrc = `./assets/clouds-v2/${manifest.cases[sceneKey].reference}`;
+      if (referencePendingScene !== sceneKey) {
+        referencePendingScene = sceneKey;
+        referenceImg.src = nextRefSrc;
+      }
+    }
+
     for (const v of views) v.count = 0;
     drawAll();
 
@@ -512,7 +524,10 @@
           : `${minCount.toLocaleString()}–${maxCount.toLocaleString()}`;
       }
 
-      referenceImg.src = `./assets/clouds-v2/${manifest.cases[sceneKey].reference}`;
+      if (referencePendingScene !== sceneKey) {
+        referencePendingScene = sceneKey;
+        referenceImg.src = `./assets/clouds-v2/${manifest.cases[sceneKey].reference}`;
+      }
       if (refCanvas) {
         refCanvas.setAttribute('aria-label', `Fixed reference image for ${meta.fullLabel}, frame ${targetFrame}`);
       }

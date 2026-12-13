@@ -95,10 +95,11 @@ function initTabGroup(tabSelector, panelSelector, dataTabAttr, dataPanelAttr, on
       }
     }
     if (typeof targetTab.scrollIntoView === 'function') {
-      targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
     }
     if (focusTab) targetTab.focus();
     onActivate(key);
+    window.__syncScrollFades?.();
   };
 
   tabs.forEach((tab, index) => {
@@ -251,6 +252,14 @@ const RENDER_FALLBACK_CASES = [
   },
 ];
 
+const RENDER_CASE_DIMS = {
+  1: [518, 294],
+  2: [518, 294],
+  3: [518, 350],
+  4: [518, 350],
+  5: [518, 420],
+};
+
 // Aligned strictly with collaborator render-comparison.js methods
 const RENDER_METHODS = [
   { key: 'DTGT', label: 'DTGT (Ours)', role: 'Ours' },
@@ -278,6 +287,7 @@ class MultiMethodRenderComparison {
     this.predImg = document.querySelector('#render-pred-img');
     this.errGtImg = document.querySelector('#render-err-gt');
     this.errPredImg = document.querySelector('#render-err-pred');
+    this.errFrames = Array.from(document.querySelectorAll('#render-mode-error .still-frame'));
     this.errPredCard = document.querySelector('#render-err-pred-card');
     this.errPredTitle = document.querySelector('#render-err-pred-title');
     this.errPredRole = document.querySelector('#render-err-pred-role');
@@ -360,11 +370,13 @@ class MultiMethodRenderComparison {
       btn.setAttribute('aria-pressed', String(idx === this.caseIndex));
 
       const img = document.createElement('img');
+      const [dimW, dimH] = RENDER_CASE_DIMS[c.id] || [518, 350];
       img.src = `./${c.images.gt}`;
-      img.width = 518;
-      img.height = 350;
+      img.width = dimW;
+      img.height = dimH;
       img.alt = '';
       img.loading = 'lazy';
+      img.decoding = 'async';
 
       const title = document.createElement('span');
       title.className = 'thumb-title';
@@ -401,6 +413,7 @@ class MultiMethodRenderComparison {
       });
       this.methodStrip.append(btn);
     });
+    window.__syncScrollFades?.();
   }
 
   loadImage(src) {
@@ -541,14 +554,31 @@ class MultiMethodRenderComparison {
       if (token !== this.reqSeq) return;
 
       this.lastLoadedPair = { gt: gtLoaded, pred: predLoaded };
-      const ratio = `${gtLoaded.naturalWidth} / ${gtLoaded.naturalHeight}`;
+      const natW = gtLoaded.naturalWidth || 518;
+      const natH = gtLoaded.naturalHeight || 294;
+      const ratio = `${natW} / ${natH}`;
 
+      this.gtImg.width = natW;
+      this.gtImg.height = natH;
+      this.predImg.width = natW;
+      this.predImg.height = natH;
       this.gtImg.src = gtLoaded.src;
       this.predImg.src = predLoaded.src;
       this.stage.style.aspectRatio = ratio;
 
-      if (this.errGtImg) this.errGtImg.src = gtLoaded.src;
-      if (this.errPredImg) this.errPredImg.src = predLoaded.src;
+      this.errFrames.forEach((frame) => {
+        frame.style.aspectRatio = ratio;
+      });
+      if (this.errGtImg) {
+        this.errGtImg.width = natW;
+        this.errGtImg.height = natH;
+        this.errGtImg.src = gtLoaded.src;
+      }
+      if (this.errPredImg) {
+        this.errPredImg.width = natW;
+        this.errPredImg.height = natH;
+        this.errPredImg.src = predLoaded.src;
+      }
       if (this.errPredTitle) this.errPredTitle.textContent = meta.label.replace(' (Ours)', '');
       if (this.errPredRole) {
         this.errPredRole.textContent = meta.role;
@@ -600,7 +630,11 @@ function initParetoChart() {
   if (!readout || points.length === 0) return;
 
   const selectPoint = (target) => {
-    points.forEach((pt) => pt.classList.toggle('is-active', pt === target));
+    points.forEach((pt) => {
+      const active = pt === target;
+      pt.classList.toggle('is-active', active);
+      pt.setAttribute('aria-pressed', String(active));
+    });
     const info = target.getAttribute('data-chart-info');
     if (info) readout.textContent = info;
   };
@@ -609,6 +643,17 @@ function initParetoChart() {
     pt.addEventListener('pointerenter', () => selectPoint(pt));
     pt.addEventListener('focus', () => selectPoint(pt));
     pt.addEventListener('click', () => selectPoint(pt));
+    pt.addEventListener('keydown', (event) => {
+      if (!event.isComposing && event.key === 'Enter') {
+        event.preventDefault();
+        selectPoint(pt);
+      } else if (event.key === ' ') {
+        event.preventDefault();
+      }
+    });
+    pt.addEventListener('keyup', (event) => {
+      if (event.key === ' ') selectPoint(pt);
+    });
   });
 }
 
@@ -635,21 +680,35 @@ function initScrollEnhancements() {
     syncAriaCurrent();
     document.addEventListener('scrollend', syncAriaCurrent, { passive: true });
   } else if (sections.length > 0 && typeof IntersectionObserver === 'function') {
+    const activateNav = (id) => {
+      navLinks.forEach((link) => {
+        const isActive = link.getAttribute('href') === id;
+        link.classList.toggle('target-current', isActive);
+        if (isActive) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    };
     const observer = new IntersectionObserver(
       (entries) => {
         const visibleEntry = entries.find((e) => e.isIntersecting);
         if (!visibleEntry) return;
-        const id = `#${visibleEntry.target.id}`;
-        navLinks.forEach((link) => {
-          const isActive = link.getAttribute('href') === id;
-          link.classList.toggle('target-current', isActive);
-          if (isActive) link.setAttribute('aria-current', 'true');
-          else link.removeAttribute('aria-current');
-        });
+        activateNav(`#${visibleEntry.target.id}`);
       },
       { rootMargin: '-28% 0px -60% 0px', threshold: 0 },
     );
     sections.forEach((sec) => observer.observe(sec));
+
+    const lastSection = sections[sections.length - 1];
+    let bottomTick = false;
+    window.addEventListener('scroll', () => {
+      if (bottomTick) return;
+      bottomTick = true;
+      requestAnimationFrame(() => {
+        bottomTick = false;
+        const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24;
+        if (nearBottom && lastSection) activateNav(`#${lastSection.id}`);
+      });
+    }, { passive: true });
   }
 
   // Fallback for reading progress bar when CSS scroll-driven animations are unsupported
@@ -674,27 +733,43 @@ function initScrollEnhancements() {
   }
 
   // Fallback for horizontal scroller edge fades when scroll-driven animations are unsupported
-  if (!CSS.supports('animation-timeline', 'scroll()') && typeof IntersectionObserver === 'function') {
-    document.querySelectorAll('.scroller-fade').forEach((scroller) => {
-      const first = scroller.firstElementChild;
-      const last = scroller.lastElementChild;
-      if (!first || !last || first === last) return;
-      const obs = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.target === first) {
-              scroller.classList.toggle('more-start', entry.intersectionRatio < 1);
-            } else if (entry.target === last) {
-              scroller.classList.toggle('more-end', entry.intersectionRatio < 1);
-            }
-          }
-        },
-        { root: scroller, threshold: 1, rootMargin: '1px' },
-      );
-      obs.observe(first);
-      obs.observe(last);
+  const updateScrollerFade = (scroller) => {
+    const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+    const hasOverflow = maxScroll > 2;
+    scroller.classList.toggle('more-start', hasOverflow && scroller.scrollLeft > 2);
+    scroller.classList.toggle('more-end', hasOverflow && scroller.scrollLeft < maxScroll - 2);
+  };
+
+  const syncTableScroll = (scroller) => {
+    scroller.classList.toggle('is-scrolled-x', scroller.scrollLeft > 2);
+  };
+
+  const scrollerFades = Array.from(document.querySelectorAll('.scroller-fade'));
+  const tableScrollers = Array.from(document.querySelectorAll('.table-scroll'));
+  const supportsScrollTimeline = CSS.supports('animation-timeline', 'scroll()');
+
+  if (!supportsScrollTimeline) {
+    scrollerFades.forEach((scroller) => {
+      scroller.addEventListener('scroll', () => updateScrollerFade(scroller), { passive: true });
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(() => updateScrollerFade(scroller)).observe(scroller);
+      }
+      updateScrollerFade(scroller);
     });
   }
+
+  tableScrollers.forEach((scroller) => {
+    scroller.addEventListener('scroll', () => syncTableScroll(scroller), { passive: true });
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(() => syncTableScroll(scroller)).observe(scroller);
+    }
+    syncTableScroll(scroller);
+  });
+
+  window.__syncScrollFades = () => {
+    if (!supportsScrollTimeline) scrollerFades.forEach(updateScrollerFade);
+    tableScrollers.forEach(syncTableScroll);
+  };
 }
 
 /* ============================================================
@@ -839,9 +914,13 @@ function initLightbox() {
       setLightboxZoom(false);
       hideLightboxStatus();
 
-      if (intrinsicW > 0) {
+      if (intrinsicW > 0 && intrinsicH > 0) {
+        lightboxImg.width = intrinsicW;
+        lightboxImg.height = intrinsicH;
         lightbox.style.setProperty('--lightbox-natural-w', `${intrinsicW}px`);
       } else {
+        lightboxImg.width = 1;
+        lightboxImg.height = 1;
         lightbox.style.removeProperty('--lightbox-natural-w');
       }
 
@@ -903,8 +982,10 @@ function initLightbox() {
   });
 
   // Fallback light-dismiss for browsers without native <dialog closedby="any">
-  if (!('closedBy' in HTMLDialogElement.prototype)) {
+  const supportsNativeClosedBy = 'closedBy' in HTMLDialogElement.prototype && lightbox.closedBy === 'any';
+  if (!supportsNativeClosedBy) {
     const isOutside = (e) => {
+      if (e.target !== lightbox) return false;
       const r = lightbox.getBoundingClientRect();
       return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
     };
@@ -916,7 +997,12 @@ function initLightbox() {
       if (pressedOutside && isOutside(e)) {
         pressedOutside = false;
         void closeTopLayer();
+      } else {
+        pressedOutside = false;
       }
+    });
+    lightbox.addEventListener('pointercancel', () => {
+      pressedOutside = false;
     });
   }
 

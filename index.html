@@ -94,16 +94,15 @@
           <span>BibTeX</span>
         </a>
       </nav>
-
-      <div class="hero-badges">
-        <span class="meta-pill mono-pill">+2.06 / +1.72 / +2.89 dB PSNR</span>
-        <span class="meta-pill mono-pill">1.45 s · 926× Faster</span>
-        <span class="meta-pill mono-pill">84.88% Seg. IoU</span>
-      </div>
     </div>
 
     <div class="tldr-box">
-      <p><strong>TL;DR:</strong> Built on frozen VGGT camera and depth branches, <strong>DTGT</strong> reconstructs dynamic 4D thermal scenes from unposed videos in a single feed-forward pass (1.45 s on Dynamic_LTR, 926× faster than PhysIR-Splat) without per-scene optimization. Combining identity–geometry dynamic association (IGDA), trajectory-prior motion prediction (TPMP), condition-guided Gaussian rendering (CGGR), and the 34,320-frame <strong>ThermoInst</strong> dataset, DTGT surpasses the strongest competing method by +2.06, +1.72, and +2.89 dB PSNR on Dynamic_LTR, DUT-VTUAV, and FLIR_ADAS.</p>
+      <p><strong>TL;DR:</strong> Built on frozen VGGT camera and depth branches, <strong>DTGT</strong> reconstructs dynamic 4D thermal scenes from unposed videos in a single feed-forward pass without per-scene optimization. Combining identity–geometry dynamic association (IGDA), trajectory-prior motion prediction (TPMP), condition-guided Gaussian rendering (CGGR), and the 34,320-frame <strong>ThermoInst</strong> dataset, DTGT achieves state-of-the-art novel-view synthesis across Dynamic_LTR, DUT-VTUAV, and FLIR_ADAS.</p>
+      <dl class="tldr-specs" aria-label="Headline benchmark results">
+        <div class="spec-row"><dt>PSNR vs. Best</dt><dd>+2.06 / +1.72 / +2.89 dB</dd></div>
+        <div class="spec-row"><dt>Inference Time</dt><dd>1.45 s · 926× Faster</dd></div>
+        <div class="spec-row"><dt>Dynamic Seg.</dt><dd>84.88% IoU (+7.80 pp)</dd></div>
+      </dl>
     </div>
 
     <figure class="paper-figure teaser-figure">
@@ -162,17 +161,17 @@
 
       <div class="thumb-strip thumb-strip-3 scroller-fade" role="group" aria-label="Select dynamic 4D thermal demo">
         <button type="button" class="thumb-btn" data-motion-demo="3" aria-pressed="true">
-          <img src="./assets/motion/demo3/poster.webp" width="518" height="350" alt="" loading="lazy">
+          <img src="./assets/motion/demo3/poster.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async">
           <span class="thumb-title">demo_1 · DUT Scene 06</span>
           <span class="thumb-meta">20 frames · 5 fps</span>
         </button>
         <button type="button" class="thumb-btn" data-motion-demo="4" aria-pressed="false">
-          <img src="./assets/motion/demo4/poster.webp" width="518" height="350" alt="" loading="lazy">
+          <img src="./assets/motion/demo4/poster.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async">
           <span class="thumb-title">demo_2 · DUT Scene 21</span>
           <span class="thumb-meta">20 frames · 5 fps</span>
         </button>
         <button type="button" class="thumb-btn" data-motion-demo="5" aria-pressed="false">
-          <img src="./assets/motion/demo5/poster.webp" width="518" height="350" alt="" loading="lazy">
+          <img src="./assets/motion/demo5/poster.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async">
           <span class="thumb-title">demo_3 · DUT Scene 24</span>
           <span class="thumb-meta">20 frames · 5 fps</span>
         </button>
@@ -182,7 +181,7 @@
         <div class="viewer-bar">
           <div class="viewer-bar-left">
             <span class="frame-kind-chip is-input-frame" id="motion-frame-kind">Input Frame</span>
-            <span class="viewer-status" id="motion-status" role="status" aria-live="polite"></span>
+            <span class="viewer-status" id="motion-status"></span>
           </div>
           <div class="viewer-bar-right">
             <button type="button" class="btn btn-compact" id="motion-reset-view">
@@ -284,7 +283,7 @@
         <p class="media-hint">
           Protocol: Time-indexed visible surfaces from expected rendered depth at each model's fixed predicted camera (t = 7), uniform stride 2, α &gt; 0.05, in predictor mode before image-only refinement. Ticks mark the four observed input frames (00, 05, 10, 15); DGGT holds its final dynamic state after frame 15.
         </p>
-        <p class="media-error" id="motion-error" role="status" hidden></p>
+        <p class="media-error" id="motion-error" role="alert" hidden></p>
       </div>
     </section>
 
@@ -300,27 +299,27 @@
 
       <div id="cloud-scenes" class="thumb-strip thumb-strip-5 scroller-fade" role="group" aria-label="Select 3D point-cloud demo">
         <button type="button" class="thumb-btn" data-cloud-scene="17" aria-pressed="true">
-          <img src="./assets/clouds-v2/scene17-reference.webp" width="518" height="350" alt="" loading="lazy">
+          <img src="./assets/clouds-v2/scene17-reference.webp" width="518" height="294" alt="" loading="lazy" decoding="async">
           <span class="thumb-title">demo_1 · DUT Scene 17</span>
           <span class="thumb-meta">Held-out f14</span>
         </button>
         <button type="button" class="thumb-btn" data-cloud-scene="22" aria-pressed="false">
-          <img src="./assets/clouds-v2/scene22-reference.webp" width="518" height="350" alt="" loading="lazy">
+          <img src="./assets/clouds-v2/scene22-reference.webp" width="518" height="294" alt="" loading="lazy" decoding="async">
           <span class="thumb-title">demo_2 · DUT Scene 22</span>
           <span class="thumb-meta">Held-out f02</span>
         </button>
         <button type="button" class="thumb-btn" data-cloud-scene="12" aria-pressed="false">
-          <img src="./assets/clouds-v2/scene12-reference.webp" width="518" height="350" alt="" loading="lazy">
+          <img src="./assets/clouds-v2/scene12-reference.webp" width="518" height="294" alt="" loading="lazy" decoding="async">
           <span class="thumb-title">demo_3 · DUT Scene 12</span>
           <span class="thumb-meta">Held-out f13</span>
         </button>
         <button type="button" class="thumb-btn" data-cloud-scene="dynamic6" aria-pressed="false">
-          <img src="./assets/clouds-v2/dynamic6-reference.webp" width="518" height="350" alt="" loading="lazy">
+          <img src="./assets/clouds-v2/dynamic6-reference.webp" width="518" height="350" alt="" loading="lazy" decoding="async">
           <span class="thumb-title">demo_4 · LTR Scene 22</span>
           <span class="thumb-meta">Held-out f09</span>
         </button>
         <button type="button" class="thumb-btn" data-cloud-scene="flir11" aria-pressed="false">
-          <img src="./assets/clouds-v2/flir11-reference.webp" width="518" height="420" alt="" loading="lazy">
+          <img src="./assets/clouds-v2/flir11-reference.webp" width="518" height="420" alt="" loading="lazy" decoding="async">
           <span class="thumb-title">demo_5 · FLIR Scene 11</span>
           <span class="thumb-meta">Held-out f02</span>
         </button>
@@ -333,7 +332,7 @@
               <button type="button" class="seg-btn" data-cloud-view="detail" aria-pressed="true">Detail ROI</button>
               <button type="button" class="seg-btn" data-cloud-view="full" aria-pressed="false">Full Scene</button>
             </div>
-            <span class="viewer-status" id="cloud-status" role="status" aria-live="polite"></span>
+            <span class="viewer-status" id="cloud-status"></span>
           </div>
           <div class="viewer-bar-right">
             <label class="inline-range-field" for="cloud-size">
@@ -424,7 +423,7 @@
         <p class="media-hint">
           Drag to orbit · Shift-drag or right-drag to pan · Scroll or pinch to zoom · Double-click or press R / 0 to reset · Arrow keys &amp; + / &minus; supported. Point clouds show model-rendered colors before image-only refinement; reference image is never an inference input.
         </p>
-        <p class="media-error" id="cloud-error" role="status" hidden></p>
+        <p class="media-error" id="cloud-error" role="alert" hidden></p>
       </div>
     </section>
 
@@ -454,8 +453,8 @@
             <!-- Mode A: Interactive Split Wipe -->
             <div id="render-mode-wipe">
               <div class="wipe-stage" id="render-wipe-stage" style="--wipe: 50%;">
-                <img id="render-gt-img" class="wipe-img" src="./assets/render-comparison/demo1/gt.png" width="518" height="350" alt="Ground Truth reference" loading="lazy">
-                <img id="render-pred-img" class="wipe-img wipe-img-right" src="./assets/render-comparison/demo1/DTGT.png" width="518" height="350" alt="DTGT rendered novel view" loading="lazy">
+                <img id="render-gt-img" class="wipe-img" src="./assets/render-comparison/demo1/gt.png" width="518" height="294" alt="Ground Truth reference" loading="lazy" decoding="async">
+                <img id="render-pred-img" class="wipe-img wipe-img-right" src="./assets/render-comparison/demo1/DTGT.png" width="518" height="294" alt="DTGT rendered novel view" loading="lazy" decoding="async">
                 <span class="wipe-badge wipe-badge-left">Reference · Ground Truth</span>
                 <span class="wipe-badge wipe-badge-right is-ours-hud" id="render-right-badge">Ours · DTGT</span>
                 <div class="wipe-divider" aria-hidden="true"></div>
@@ -478,7 +477,7 @@
                     <span class="role-badge is-reference">Reference</span>
                   </figcaption>
                   <div class="frame still-frame">
-                    <img id="render-err-gt" src="./assets/render-comparison/demo1/gt.png" width="518" height="350" alt="Ground Truth reference" loading="lazy">
+                    <img id="render-err-gt" src="./assets/render-comparison/demo1/gt.png" width="518" height="294" alt="Ground Truth reference" loading="lazy" decoding="async">
                   </div>
                 </figure>
                 <figure class="media-figure" id="render-err-pred-card">
@@ -487,7 +486,7 @@
                     <span class="role-badge is-ours-badge" id="render-err-pred-role">Ours</span>
                   </figcaption>
                   <div class="frame still-frame">
-                    <img id="render-err-pred" src="./assets/render-comparison/demo1/DTGT.png" width="518" height="350" alt="DTGT rendered novel view" loading="lazy">
+                    <img id="render-err-pred" src="./assets/render-comparison/demo1/DTGT.png" width="518" height="294" alt="DTGT rendered novel view" loading="lazy" decoding="async">
                   </div>
                 </figure>
                 <figure class="media-figure error-map-figure">
@@ -496,7 +495,7 @@
                     <span class="figure-note mono-readout" id="render-mae-readout">MAE —</span>
                   </figcaption>
                   <div class="frame still-frame">
-                    <canvas id="render-error-canvas" width="518" height="350" role="img"
+                    <canvas id="render-error-canvas" width="518" height="294" role="img"
                       aria-label="Pixel-wise absolute error map between predicted rendering and Ground Truth using shared magma color scale"></canvas>
                   </div>
                 </figure>
@@ -519,8 +518,8 @@
           </aside>
         </div>
 
-        <p class="media-hint" id="render-status" role="status" aria-live="polite"></p>
-        <p class="media-error" id="render-error" role="status" hidden>Failed to load novel-view rendering images.</p>
+        <p class="media-hint" id="render-status"></p>
+        <p class="media-error" id="render-error" role="alert" hidden>Failed to load novel-view rendering images.</p>
       </div>
     </section>
 
@@ -613,11 +612,11 @@
             </div>
             <span class="meta-pill mono-pill">Log Time (s)</span>
           </div>
-          <svg class="metric-svg" viewBox="0 0 540 280" role="img" aria-labelledby="chart-pareto-title chart-pareto-desc">
+          <svg class="metric-svg" viewBox="0 0 540 280" role="group" aria-labelledby="chart-pareto-title chart-pareto-desc">
             <title id="chart-pareto-title">PSNR versus inference time on Dynamic LTR</title>
-            <desc id="chart-pareto-desc">Scatter plot of Dynamic LTR PSNR in dB against log-scale inference time in seconds. DTGT achieves 27.97 dB in 1.45 seconds, leading all per-scene optimization and feed-forward baselines.</desc>
+            <desc id="chart-pareto-desc">Interactive scatter plot of Dynamic LTR PSNR in dB against log-scale inference time in seconds. DTGT achieves 27.97 dB in 1.45 seconds, leading all per-scene optimization and feed-forward baselines.</desc>
             <!-- Grid lines (y = 228 - (psnr - 23) * 35) -->
-            <g class="svg-grid">
+            <g class="svg-grid" aria-hidden="true">
               <line x1="64" y1="228" x2="514" y2="228"/>
               <line x1="64" y1="193" x2="514" y2="193"/>
               <line x1="64" y1="158" x2="514" y2="158"/>
@@ -631,7 +630,7 @@
               <line x1="471.3" y1="34" x2="471.3" y2="228" class="svg-grid-v"/>
             </g>
             <!-- Axes labels -->
-            <g class="svg-axis-text">
+            <g class="svg-axis-text" aria-hidden="true">
               <text x="54" y="232" text-anchor="end">23</text>
               <text x="54" y="197" text-anchor="end">24</text>
               <text x="54" y="162" text-anchor="end">25</text>
@@ -647,41 +646,57 @@
               <text x="18" y="131" text-anchor="middle" transform="rotate(-90 18 131)" class="svg-axis-title">PSNR (dB)</text>
             </g>
             <!-- Speed & PSNR callout connector routed cleanly above DTGT star -->
-            <path d="M 182.3 36 L 484.3 36 L 484.3 116" fill="none" stroke="#9EC3E8" stroke-width="1.25" stroke-dasharray="4 3"/>
-            <text x="336" y="26" text-anchor="middle" class="svg-callout">926× faster · +2.06 dB vs. PhysIR-Splat</text>
+            <path d="M 182.3 36 L 484.3 36 L 484.3 116" fill="none" stroke="#9EC3E8" stroke-width="1.25" stroke-dasharray="4 3" aria-hidden="true"/>
+            <text x="336" y="26" text-anchor="middle" class="svg-callout" aria-hidden="true">926× faster · +2.06 dB vs. PhysIR-Splat</text>
 
             <!-- Interactive method markers -->
-            <g class="svg-point" tabindex="0" data-chart-method="NoPo4D" data-chart-info="NoPo4D · Dyn. Zero-Shot · PSNR 24.54 dB · SSIM 0.862 · LPIPS 0.217 · 0.21 s">
+            <g class="svg-point" role="button" tabindex="0" aria-pressed="false"
+              aria-label="NoPo4D, Dynamic Zero-Shot: PSNR 24.54 dB, SSIM 0.862, LPIPS 0.217, 0.21 seconds"
+              data-chart-method="NoPo4D" data-chart-info="NoPo4D · Dyn. Zero-Shot · PSNR 24.54 dB · SSIM 0.862 · LPIPS 0.217 · 0.21 s">
               <polygon points="96.8,167.5 103.3,179.5 90.3,179.5" class="mk-dyn-zs"/>
-              <text x="109" y="185" class="svg-pt-label">NoPo4D</text>
+              <text x="109" y="185" class="svg-pt-label" aria-hidden="true">NoPo4D</text>
             </g>
-            <g class="svg-point" tabindex="0" data-chart-method="AnySplat" data-chart-info="AnySplat · Stat. Zero-Shot · PSNR 24.82 dB · SSIM 0.864 · LPIPS 0.166 · 0.23 s">
+            <g class="svg-point" role="button" tabindex="0" aria-pressed="false"
+              aria-label="AnySplat, Static Zero-Shot: PSNR 24.82 dB, SSIM 0.864, LPIPS 0.166, 0.23 seconds"
+              data-chart-method="AnySplat" data-chart-info="AnySplat · Stat. Zero-Shot · PSNR 24.82 dB · SSIM 0.864 · LPIPS 0.166 · 0.23 s">
               <rect x="95.3" y="158.8" width="11" height="11" rx="1.5" class="mk-stat-zs"/>
-              <text x="111" y="156" class="svg-pt-label">AnySplat</text>
+              <text x="111" y="156" class="svg-pt-label" aria-hidden="true">AnySplat</text>
             </g>
-            <g class="svg-point" tabindex="0" data-chart-method="DGGT" data-chart-info="DGGT · Dyn. Zero-Shot · PSNR 23.81 dB · SSIM 0.840 · LPIPS 0.220 · 1.54 s">
+            <g class="svg-point" role="button" tabindex="0" aria-pressed="false"
+              aria-label="DGGT, Dynamic Zero-Shot: PSNR 23.81 dB, SSIM 0.840, LPIPS 0.220, 1.54 seconds"
+              data-chart-method="DGGT" data-chart-info="DGGT · Dyn. Zero-Shot · PSNR 23.81 dB · SSIM 0.840 · LPIPS 0.220 · 1.54 s">
               <polygon points="184.9,193.0 191.4,205.0 178.4,205.0" class="mk-dyn-zs"/>
-              <text x="197" y="205" class="svg-pt-label">DGGT</text>
+              <text x="197" y="205" class="svg-pt-label" aria-hidden="true">DGGT</text>
             </g>
-            <g class="svg-point" tabindex="0" data-chart-method="NoPoSplat" data-chart-info="NoPoSplat · Stat. Zero-Shot · PSNR 23.89 dB · SSIM 0.810 · LPIPS 0.231 · 17.53 s">
+            <g class="svg-point" role="button" tabindex="0" aria-pressed="false"
+              aria-label="NoPoSplat, Static Zero-Shot: PSNR 23.89 dB, SSIM 0.810, LPIPS 0.231, 17.53 seconds"
+              data-chart-method="NoPoSplat" data-chart-info="NoPoSplat · Stat. Zero-Shot · PSNR 23.89 dB · SSIM 0.810 · LPIPS 0.231 · 17.53 s">
               <rect x="287" y="191.4" width="11" height="11" rx="1.5" class="mk-stat-zs"/>
-              <text x="304" y="201" class="svg-pt-label">NoPoSplat</text>
+              <text x="304" y="201" class="svg-pt-label" aria-hidden="true">NoPoSplat</text>
             </g>
-            <g class="svg-point" tabindex="0" data-chart-method="DTGS" data-chart-info="DTGS · Dyn. Per-Scene · PSNR 25.21 dB · SSIM 0.863 · LPIPS 0.218 · 165.46 s">
+            <g class="svg-point" role="button" tabindex="0" aria-pressed="false"
+              aria-label="DTGS, Dynamic Per-Scene: PSNR 25.21 dB, SSIM 0.863, LPIPS 0.218, 165.46 seconds"
+              data-chart-method="DTGS" data-chart-info="DTGS · Dyn. Per-Scene · PSNR 25.21 dB · SSIM 0.863 · LPIPS 0.218 · 165.46 s">
               <polygon points="391.7,143.1 399.2,150.6 391.7,158.1 384.2,150.6" class="mk-dyn-ps"/>
-              <text x="380" y="144" text-anchor="end" class="svg-pt-label">DTGS</text>
+              <text x="380" y="144" text-anchor="end" class="svg-pt-label" aria-hidden="true">DTGS</text>
             </g>
-            <g class="svg-point" tabindex="0" data-chart-method="Thermal3DGS" data-chart-info="Thermal3DGS · Stat. Per-Scene · PSNR 25.44 dB · SSIM 0.882 · LPIPS 0.192 · 500.34 s">
+            <g class="svg-point" role="button" tabindex="0" aria-pressed="false"
+              aria-label="Thermal3DGS, Static Per-Scene: PSNR 25.44 dB, SSIM 0.882, LPIPS 0.192, 500.34 seconds"
+              data-chart-method="Thermal3DGS" data-chart-info="Thermal3DGS · Stat. Per-Scene · PSNR 25.44 dB · SSIM 0.882 · LPIPS 0.192 · 500.34 s">
               <circle cx="440.6" cy="142.6" r="6" class="mk-stat-ps"/>
-              <text x="440.6" y="166" text-anchor="middle" class="svg-pt-label">Thermal3DGS</text>
+              <text x="440.6" y="166" text-anchor="middle" class="svg-pt-label" aria-hidden="true">Thermal3DGS</text>
             </g>
-            <g class="svg-point" tabindex="0" data-chart-method="PhysIR-Splat" data-chart-info="PhysIR-Splat · Stat. Per-Scene · PSNR 25.91 dB · SSIM 0.869 · LPIPS 0.234 · 1342.10 s">
+            <g class="svg-point" role="button" tabindex="0" aria-pressed="false"
+              aria-label="PhysIR-Splat, Static Per-Scene: PSNR 25.91 dB, SSIM 0.869, LPIPS 0.234, 1342.10 seconds"
+              data-chart-method="PhysIR-Splat" data-chart-info="PhysIR-Splat · Stat. Per-Scene · PSNR 25.91 dB · SSIM 0.869 · LPIPS 0.234 · 1342.10 s">
               <circle cx="484.3" cy="126.1" r="6" class="mk-stat-ps"/>
-              <text x="477" y="112" text-anchor="end" class="svg-pt-label">PhysIR-Splat</text>
+              <text x="477" y="112" text-anchor="end" class="svg-pt-label" aria-hidden="true">PhysIR-Splat</text>
             </g>
-            <g class="svg-point is-ours-pt is-active" tabindex="0" data-chart-method="DTGT" data-chart-info="DTGT (Ours) · Dyn. Zero-Shot · PSNR 27.97 dB · SSIM 0.905 · LPIPS 0.145 · 1.45 s">
+            <g class="svg-point is-ours-pt is-active" role="button" tabindex="0" aria-pressed="true"
+              aria-label="DTGT Ours, Dynamic Zero-Shot: PSNR 27.97 dB, SSIM 0.905, LPIPS 0.145, 1.45 seconds"
+              data-chart-method="DTGT" data-chart-info="DTGT (Ours) · Dyn. Zero-Shot · PSNR 27.97 dB · SSIM 0.905 · LPIPS 0.145 · 1.45 s">
               <polygon points="182.3,43.5 185.3,50.0 192.4,50.8 187.0,55.5 188.5,62.5 182.3,58.9 176.1,62.5 177.6,55.5 172.2,50.8 179.3,50.0" class="mk-ours"/>
-              <text x="198" y="59" class="svg-pt-label svg-pt-ours">DTGT (Ours)</text>
+              <text x="198" y="59" class="svg-pt-label svg-pt-ours" aria-hidden="true">DTGT (Ours)</text>
             </g>
           </svg>
           <div class="chart-legend-row" aria-hidden="true">
@@ -756,22 +771,22 @@
 
             <!-- Group 3: FLIR_ADAS (30.92, 28.03, 27.87) -->
             <g>
-              <rect x="388" y="75.1" width="34" height="152.9" rx="3" class="bar-ours"/>
-              <rect x="428" y="115.6" width="34" height="112.4" rx="3" class="bar-physir"/>
-              <rect x="468" y="117.8" width="34" height="110.2" rx="3" class="bar-anysplat"/>
-              <text x="405" y="68" text-anchor="middle" class="svg-bar-val svg-bar-ours">30.92</text>
-              <text x="445" y="108" text-anchor="middle" class="svg-bar-val">28.03</text>
-              <text x="485" y="110" text-anchor="middle" class="svg-bar-val">27.87</text>
-              <rect x="373" y="31" width="66" height="22" rx="4" class="delta-pill-bg"/>
-              <text x="406" y="46" text-anchor="middle" class="delta-pill-text">+2.89 dB</text>
-              <text x="445" y="250" text-anchor="middle" class="svg-group-label">FLIR_ADAS</text>
-              <text x="445" y="268" text-anchor="middle" class="svg-group-sub">20 scenes</text>
+              <rect x="382" y="75.1" width="34" height="152.9" rx="3" class="bar-ours"/>
+              <rect x="426" y="115.6" width="34" height="112.4" rx="3" class="bar-physir"/>
+              <rect x="470" y="117.8" width="34" height="110.2" rx="3" class="bar-anysplat"/>
+              <text x="399" y="68" text-anchor="middle" class="svg-bar-val svg-bar-ours">30.92</text>
+              <text x="443" y="108" text-anchor="middle" class="svg-bar-val">28.03</text>
+              <text x="487" y="110" text-anchor="middle" class="svg-bar-val">27.87</text>
+              <rect x="367" y="31" width="66" height="22" rx="4" class="delta-pill-bg"/>
+              <text x="400" y="46" text-anchor="middle" class="delta-pill-text">+2.89 dB</text>
+              <text x="443" y="250" text-anchor="middle" class="svg-group-label">FLIR_ADAS</text>
+              <text x="443" y="268" text-anchor="middle" class="svg-group-sub">20 scenes</text>
             </g>
           </svg>
           <div class="chart-legend-row" aria-hidden="true">
-            <span><i class="lg-swatch lg-bar-ours"></i>DTGT (Ours, Feed-Forward)</span>
-            <span><i class="lg-swatch lg-bar-physir"></i>PhysIR-Splat (Per-Scene)</span>
-            <span><i class="lg-swatch lg-bar-anysplat"></i>AnySplat (Feed-Forward)</span>
+            <span><svg class="lg-svg" width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="2" class="bar-ours"/></svg>DTGT (Ours, Feed-Forward)</span>
+            <span><svg class="lg-svg" width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="2" class="bar-physir"/></svg>PhysIR-Splat (Per-Scene)</span>
+            <span><svg class="lg-svg" width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="2" class="bar-anysplat"/></svg>AnySplat (Feed-Forward)</span>
           </div>
           <p class="chart-readout">Zero per-scene optimization · Consistent best PSNR &amp; SSIM across all three thermal benchmarks.</p>
         </figure>
@@ -794,7 +809,7 @@
 
       <!-- Table 2: Dynamic_LTR -->
       <div id="panel-dynamic-ltr" class="tab-panel" role="tabpanel" aria-labelledby="tab-dynamic-ltr" data-result-panel="dynamic-ltr">
-        <div class="table-scroll scroller-fade" tabindex="0" role="region" aria-labelledby="cap-dynamic-ltr">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="cap-dynamic-ltr">
           <table class="results-table">
             <caption id="cap-dynamic-ltr" class="sr-only">Table 2: Quantitative comparison on Dynamic_LTR (10 sequences)</caption>
             <thead>
@@ -888,7 +903,7 @@
 
       <!-- Table 4: DUT-VTUAV -->
       <div id="panel-dut-vtuav" class="tab-panel" role="tabpanel" aria-labelledby="tab-dut-vtuav" data-result-panel="dut-vtuav" hidden="until-found">
-        <div class="table-scroll scroller-fade" tabindex="0" role="region" aria-labelledby="cap-dut-vtuav">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="cap-dut-vtuav">
           <table class="results-table">
             <caption id="cap-dut-vtuav" class="sr-only">Table 4: Quantitative comparison on DUT-VTUAV evaluation sequences (25 sequences)</caption>
             <thead>
@@ -943,7 +958,7 @@
 
       <!-- Table 5: FLIR_ADAS -->
       <div id="panel-flir-adas" class="tab-panel" role="tabpanel" aria-labelledby="tab-flir-adas" data-result-panel="flir-adas" hidden="until-found">
-        <div class="table-scroll scroller-fade" tabindex="0" role="region" aria-labelledby="cap-flir-adas">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="cap-flir-adas">
           <table class="results-table">
             <caption id="cap-flir-adas" class="sr-only">Table 5: Quantitative comparison on FLIR_ADAS (20 sequences)</caption>
             <thead>
@@ -998,7 +1013,7 @@
 
       <!-- Table 7: Fine-Tuned Models on ThermoInst -->
       <div id="panel-finetuned" class="tab-panel" role="tabpanel" aria-labelledby="tab-finetuned" data-result-panel="finetuned" hidden="until-found">
-        <div class="table-scroll scroller-fade" tabindex="0" role="region" aria-labelledby="cap-finetuned">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="cap-finetuned">
           <table class="results-table results-table-wide">
             <caption id="cap-finetuned" class="sr-only">Table 7: Comparison with feed-forward baselines fine-tuned on ThermoInst</caption>
             <thead>
@@ -1083,7 +1098,7 @@
 
       <!-- Tables 6 & 8: Ablation Study -->
       <div id="panel-ablation" class="tab-panel" role="tabpanel" aria-labelledby="tab-ablation" data-result-panel="ablation" hidden="until-found">
-        <div class="table-scroll scroller-fade" tabindex="0" role="region" aria-labelledby="cap-ablation">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="cap-ablation">
           <table class="results-table results-table-wide">
             <caption id="cap-ablation" class="sr-only">Table 6 and Table 8: Ablation study across all 55 test scenes and Dynamic_LTR PSNR drops</caption>
             <thead>
@@ -1095,43 +1110,43 @@
                 <th scope="col" class="num">Avg. PSNR ↑</th>
                 <th scope="col" class="num">Avg. SSIM ↑</th>
                 <th scope="col" class="num">Avg. LPIPS ↓</th>
-                <th scope="col" class="num">LTR Full Drop ↓</th>
-                <th scope="col" class="num">LTR Dyn. Drop ↓</th>
+                <th scope="col" class="num">LTR Full Drop (dB)</th>
+                <th scope="col" class="num">LTR Dyn. Drop (dB)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">w/o IGDA</th>
-                <td>Overlap-Based</td>
+                <th scope="row">Overlap-Based Assoc.</th>
+                <td>2D IoU Hungarian</td>
                 <td>TPMP</td>
                 <td>CGGR</td>
                 <td class="num">28.42</td>
                 <td class="num">0.752</td>
                 <td class="num">0.185</td>
-                <td class="num">0.807</td>
-                <td class="num">0.972</td>
+                <td class="num">&minus;0.807</td>
+                <td class="num">&minus;0.972</td>
               </tr>
               <tr>
-                <th scope="row">w/o TPMP</th>
+                <th scope="row">Centroid Interp.</th>
                 <td>IGDA</td>
-                <td>Centroid Interp.</td>
+                <td>PCHIP Center Only</td>
                 <td>CGGR</td>
                 <td class="num">28.70</td>
                 <td class="num">0.882</td>
                 <td class="num">0.177</td>
-                <td class="num">0.646</td>
-                <td class="num">0.732</td>
+                <td class="num">&minus;0.646</td>
+                <td class="num">&minus;0.732</td>
               </tr>
               <tr>
                 <th scope="row">w/o Cond. Ref.</th>
                 <td>IGDA</td>
                 <td>TPMP</td>
-                <td>w/o Cond. Ref.</td>
+                <td>No Refinement</td>
                 <td class="num rank-2">28.91</td>
                 <td class="num rank-2">0.886</td>
                 <td class="num rank-2">0.153</td>
-                <td class="num rank-2">0.612</td>
-                <td class="num rank-2">0.409</td>
+                <td class="num">&minus;0.612</td>
+                <td class="num">&minus;0.409</td>
               </tr>
               <tr class="is-ours">
                 <th scope="row">Full DTGT <span class="role-badge is-ours-badge">Ours</span></th>
@@ -1141,18 +1156,18 @@
                 <td class="num rank-1">29.44</td>
                 <td class="num rank-1">0.894</td>
                 <td class="num rank-1">0.131</td>
-                <td class="num rank-1">0.000</td>
-                <td class="num rank-1">0.000</td>
+                <td class="num">&ndash;</td>
+                <td class="num">&ndash;</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-subnote">Average PSNR/SSIM/LPIPS are evaluated over all 55 test scenes (Table 6). LTR Full Drop and LTR Dyn. Drop report positive PSNR decreases (dB, lower is better) relative to Full DTGT on full images and dynamic-influence regions of Dynamic_LTR (Table 8, Appendix A.7).</p>
+        <p class="table-subnote">Average PSNR/SSIM/LPIPS are evaluated over all 55 test scenes (Table 6). LTR Full Drop and LTR Dyn. Drop report PSNR decreases relative to Full DTGT on full images and dynamic-influence regions of Dynamic_LTR (Table 8, Appendix A.7; larger magnitude indicates stronger contribution from the replaced component).</p>
       </div>
 
       <!-- Table 9: Dynamic Segmentation -->
       <div id="panel-segmentation" class="tab-panel" role="tabpanel" aria-labelledby="tab-segmentation" data-result-panel="segmentation" hidden="until-found">
-        <div class="table-scroll scroller-fade" tabindex="0" role="region" aria-labelledby="cap-segmentation">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="cap-segmentation">
           <table class="results-table">
             <caption id="cap-segmentation" class="sr-only">Table 9: Dynamic object segmentation mIoU comparison on Dynamic_LTR</caption>
             <thead>
@@ -1248,7 +1263,7 @@
       </div>
 
       <div id="panel-ds-comp" class="tab-panel" role="tabpanel" aria-labelledby="tab-ds-comp" data-dataset-panel="comp">
-        <div class="table-scroll scroller-fade" tabindex="0" role="region" aria-labelledby="cap-ds-comp">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="cap-ds-comp">
           <table class="results-table">
             <caption id="cap-ds-comp" class="sr-only">Table 3: Dataset composition and annotation statistics of ThermoInst</caption>
             <thead>
@@ -1302,7 +1317,7 @@
       </div>
 
       <div id="panel-ds-bench" class="tab-panel" role="tabpanel" aria-labelledby="tab-ds-bench" data-dataset-panel="bench" hidden="until-found">
-        <div class="table-scroll scroller-fade" tabindex="0" role="region" aria-labelledby="cap-ds-bench">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="cap-ds-bench">
           <table class="results-table">
             <caption id="cap-ds-bench" class="sr-only">Table 1: Comparison of ThermoInst with existing thermal tracking datasets</caption>
             <thead>
@@ -1392,36 +1407,37 @@
       </figure>
     </section>
 
-    <!-- Section 8: Component Ablations & Downstream Evaluation (Paper Appendices A.4–A.6 & A.9, Figures 9–14) -->
+    <!-- Section 8: Component Ablations & Downstream Evaluation (Paper Appendices A.4–A.6 & A.9, Figures 8–14) -->
     <section id="analysis" class="content-section" tabindex="-1" aria-labelledby="analysis-title">
       <div class="section-heading">
         <div>
           <h2 id="analysis-title">Component Ablations &amp; Downstream Evaluation</h2>
-          <p class="section-summary">Qualitative module ablations isolating IGDA instance splitting &amp; association, TPMP local motion fields, and CGGR conditional refinement (Appendices A.4–A.6), alongside downstream dynamic segmentation and cross-frame point correspondence (Appendix A.9).</p>
+          <p class="section-summary">Qualitative module analyses isolating IGDA cross-frame tracking, instance splitting, and association, TPMP local motion fields, and CGGR conditional refinement (Appendices A.4–A.6), alongside downstream dynamic segmentation and cross-frame point correspondence (Appendix A.9).</p>
         </div>
       </div>
 
       <div class="results-toolbar">
-        <div class="tablist-scroll scroller-fade" role="tablist" aria-label="Component ablation qualitative figures">
-          <button type="button" class="tab-btn" id="tab-abl-igda-assoc" role="tab" aria-selected="true" data-ablation-tab="igda-assoc">IGDA Association (Fig. 10)</button>
+        <div class="tablist-scroll scroller-fade" role="tablist" aria-label="Component analysis and ablation qualitative figures">
+          <button type="button" class="tab-btn" id="tab-abl-igda-track" role="tab" aria-selected="true" data-ablation-tab="igda-track">IGDA Tracking (Fig. 8)</button>
           <button type="button" class="tab-btn" id="tab-abl-igda-split" role="tab" aria-selected="false" data-ablation-tab="igda-split" tabindex="-1">Instance Splitting (Fig. 9)</button>
+          <button type="button" class="tab-btn" id="tab-abl-igda-assoc" role="tab" aria-selected="false" data-ablation-tab="igda-assoc" tabindex="-1">IGDA Association (Fig. 10)</button>
           <button type="button" class="tab-btn" id="tab-abl-tpmp" role="tab" aria-selected="false" data-ablation-tab="tpmp" tabindex="-1">TPMP Motion Field (Fig. 11)</button>
           <button type="button" class="tab-btn" id="tab-abl-cggr" role="tab" aria-selected="false" data-ablation-tab="cggr" tabindex="-1">CGGR Refinement (Fig. 12)</button>
         </div>
       </div>
 
-      <div id="panel-abl-igda-assoc" class="tab-panel" role="tabpanel" aria-labelledby="tab-abl-igda-assoc" data-ablation-panel="igda-assoc">
+      <div id="panel-abl-igda-track" class="tab-panel" role="tabpanel" aria-labelledby="tab-abl-igda-track" data-ablation-panel="igda-track">
         <figure class="paper-figure">
-          <button type="button" class="figure-enlarge-btn" data-enlarge="./assets/paper/ablation-igda-assoc.webp"
-            data-caption="Figure 10: Rendering comparison between 2D overlap-based region association and IGDA, showing full images, enlarged regions, and shared-scale absolute error maps. Replacing IGDA reduces 55-scene PSNR by 1.02 dB (29.44 to 28.42 dB) and Dynamic_LTR dynamic-region PSNR by 0.972 dB."
-            aria-label="Enlarge Figure 10 IGDA association ablation comparison">
-            <img src="./assets/paper/ablation-igda-assoc.webp" width="1843" height="684" loading="lazy"
-              alt="Rendering comparison between overlap-based region association and IGDA with full frames, enlarged crops, and magma error maps">
+          <button type="button" class="figure-enlarge-btn" data-enlarge="./assets/paper/ablation-igda-tracking.webp"
+            data-caption="Figure 8: Qualitative examples of dynamic instance segmentation and cross-frame association by IGDA across five normalized timestamps (t = 0, 0.25, 0.5, 0.75, 1). Consistent mask colors indicate persistent instance identities across pedestrians with similar thermal signatures and vehicles of varying scales."
+            aria-label="Enlarge Figure 8 IGDA cross-frame tracking qualitative examples">
+            <img src="./assets/paper/ablation-igda-tracking.webp" width="1843" height="912" loading="lazy" decoding="async"
+              alt="Five-frame thermal sequences at timestamps 0, 0.25, 0.5, 0.75, and 1 showing IGDA dynamic instance segmentation and persistent color-coded cross-frame identities for pedestrians and vehicles">
           </button>
           <figcaption class="figure-caption-row">
-            <span class="figure-caption-text"><strong>Figure 10. IGDA vs. Overlap-Based Association.</strong> Combining identity similarity and 3D geometric consistency eliminates misplaced vehicles and duplicated pedestrian silhouettes caused by 2D mask-overlap matching (<strong>+1.02 dB</strong> across 55 scenes; <strong>+0.972 dB</strong> on Dynamic_LTR dynamic regions).</span>
-            <button type="button" class="btn btn-compact figure-expand-action" data-enlarge="./assets/paper/ablation-igda-assoc.webp"
-              data-caption="Figure 10: Rendering comparison between 2D overlap-based region association and IGDA, showing full images, enlarged regions, and shared-scale absolute error maps. Replacing IGDA reduces 55-scene PSNR by 1.02 dB (29.44 to 28.42 dB) and Dynamic_LTR dynamic-region PSNR by 0.972 dB.">
+            <span class="figure-caption-text"><strong>Figure 8. IGDA Dynamic Segmentation &amp; Cross-Frame Association.</strong> Evaluated across five normalized timestamps (<em>t</em> = 0 to 1), IGDA maintains consistent instance colors and IDs for moving pedestrians with similar thermal appearances and vehicles undergoing large displacements.</span>
+            <button type="button" class="btn btn-compact figure-expand-action" data-enlarge="./assets/paper/ablation-igda-tracking.webp"
+              data-caption="Figure 8: Qualitative examples of dynamic instance segmentation and cross-frame association by IGDA across five normalized timestamps (t = 0, 0.25, 0.5, 0.75, 1). Consistent mask colors indicate persistent instance identities across pedestrians with similar thermal signatures and vehicles of varying scales.">
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9.75 2.75H13.25V6.25"/>
                 <path d="M6.25 13.25H2.75V9.75"/>
@@ -1439,7 +1455,7 @@
           <button type="button" class="figure-enlarge-btn" data-enlarge="./assets/paper/ablation-igda-split.webp"
             data-caption="Figure 9: Illustration of instance separation in merged dynamic regions. Using reliable temporal identity prototypes and interpolated 3D centers, IGDA's pixel-level membership head separates closely spaced vehicles and pedestrians that initially merge into one connected mask."
             aria-label="Enlarge Figure 9 IGDA instance separation comparison">
-            <img src="./assets/paper/ablation-igda-split.webp" width="1844" height="713"
+            <img src="./assets/paper/ablation-igda-split.webp" width="1844" height="713" loading="lazy" decoding="async" fetchpriority="low"
               alt="Instance separation comparison showing input thermal frames, merged dynamic masks before splitting, and distinct per-instance masks produced by IGDA">
           </button>
           <figcaption class="figure-caption-row">
@@ -1458,12 +1474,36 @@
         </figure>
       </div>
 
+      <div id="panel-abl-igda-assoc" class="tab-panel" role="tabpanel" aria-labelledby="tab-abl-igda-assoc" data-ablation-panel="igda-assoc" hidden="until-found">
+        <figure class="paper-figure">
+          <button type="button" class="figure-enlarge-btn" data-enlarge="./assets/paper/ablation-igda-assoc.webp"
+            data-caption="Figure 10: Rendering comparison between 2D overlap-based region association and IGDA, showing full images, enlarged regions, and shared-scale absolute error maps. Replacing IGDA reduces 55-scene PSNR by 1.02 dB (29.44 to 28.42 dB) and Dynamic_LTR dynamic-region PSNR by 0.972 dB."
+            aria-label="Enlarge Figure 10 IGDA association ablation comparison">
+            <img src="./assets/paper/ablation-igda-assoc.webp" width="1843" height="684" loading="lazy" decoding="async" fetchpriority="low"
+              alt="Rendering comparison between overlap-based region association and IGDA with full frames, enlarged crops, and magma error maps">
+          </button>
+          <figcaption class="figure-caption-row">
+            <span class="figure-caption-text"><strong>Figure 10. IGDA vs. Overlap-Based Association.</strong> Combining identity similarity and 3D geometric consistency eliminates misplaced vehicles and duplicated pedestrian silhouettes caused by 2D mask-overlap matching (<strong>+1.02 dB</strong> across 55 scenes; <strong>+0.972 dB</strong> on Dynamic_LTR dynamic regions).</span>
+            <button type="button" class="btn btn-compact figure-expand-action" data-enlarge="./assets/paper/ablation-igda-assoc.webp"
+              data-caption="Figure 10: Rendering comparison between 2D overlap-based region association and IGDA, showing full images, enlarged regions, and shared-scale absolute error maps. Replacing IGDA reduces 55-scene PSNR by 1.02 dB (29.44 to 28.42 dB) and Dynamic_LTR dynamic-region PSNR by 0.972 dB.">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.75 2.75H13.25V6.25"/>
+                <path d="M6.25 13.25H2.75V9.75"/>
+                <path d="M13.25 2.75L8.75 7.25"/>
+                <path d="M2.75 13.25L7.25 8.75"/>
+              </svg>
+              <span>Expand</span>
+            </button>
+          </figcaption>
+        </figure>
+      </div>
+
       <div id="panel-abl-tpmp" class="tab-panel" role="tabpanel" aria-labelledby="tab-abl-tpmp" data-ablation-panel="tpmp" hidden="until-found">
         <figure class="paper-figure">
           <button type="button" class="figure-enlarge-btn" data-enlarge="./assets/paper/ablation-tpmp.webp"
             data-caption="Figure 11: Qualitative comparison between centroid-based trajectory interpolation and TPMP. Adding the bidirectional correspondence-guided local motion field removes duplicated limb and head contours (+0.74 dB PSNR and -0.046 LPIPS across all 55 test scenes)."
             aria-label="Enlarge Figure 11 TPMP local motion field ablation">
-            <img src="./assets/paper/ablation-tpmp.webp" width="1843" height="688"
+            <img src="./assets/paper/ablation-tpmp.webp" width="1843" height="688" loading="lazy" decoding="async" fetchpriority="low"
               alt="Qualitative comparison between centroid-based trajectory interpolation and TPMP showing full frames, enlarged pedestrian crops, and shared-scale magma error maps">
           </button>
           <figcaption class="figure-caption-row">
@@ -1487,7 +1527,7 @@
           <button type="button" class="figure-enlarge-btn" data-enlarge="./assets/paper/ablation-cggr.webp"
             data-caption="Figure 12: Qualitative analysis of conditional refinement in CGGR. Bounded radiometric residual refinement suppresses motion artifacts around vehicles, recovers blurred building structures, and corrects branch contrast (+0.53 dB PSNR and -0.022 LPIPS across all 55 test scenes)."
             aria-label="Enlarge Figure 12 CGGR conditional refinement ablation">
-            <img src="./assets/paper/ablation-cggr.webp" width="1843" height="694"
+            <img src="./assets/paper/ablation-cggr.webp" width="1843" height="694" loading="lazy" decoding="async" fetchpriority="low"
               alt="Qualitative comparison without and with conditional refinement in CGGR showing full frames, enlarged crops, and magma error maps">
           </button>
           <figcaption class="figure-caption-row">
@@ -1627,7 +1667,7 @@
     </div>
     <div class="lightbox-body" id="lightbox-body">
       <p id="lightbox-status" class="lightbox-status" role="status" hidden></p>
-      <img id="lightbox-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="">
+      <img id="lightbox-image" width="1" height="1" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="">
     </div>
   </dialog>
 </body>
